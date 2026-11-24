@@ -14,7 +14,7 @@ const IMAGE_SUPPORTED_FORMATS = [
 const ValidationSchemaForRestaurant = () => {
 	const { t } = useTranslation();
 
-	const FILE_SIZE = 1048576;
+	const FILE_SIZE = 2097152; // 2MB matches backend max:2048
 
 	return Yup.object({
 		restaurant_name: Yup.object().test(
@@ -35,7 +35,7 @@ const ValidationSchemaForRestaurant = () => {
 			),
 		module_id: Yup.string().required(t("Module is required")),
 		f_name: Yup.string().required(t("Name is required")),
-		l_name: Yup.string().required(t("Last name required")),
+		l_name: Yup.string().nullable(),
 		phone: Yup.string().required(t("Phone number required")),
 		min_delivery_time: Yup.string().required(t("Minimum Delivery Time")),
 		max_delivery_time: Yup.string().required(t("Maximum Delivery Time")),
@@ -45,7 +45,7 @@ const ValidationSchemaForRestaurant = () => {
 		lat: Yup.string().required(t("Latitude is required")),
 		lng: Yup.string().required(t("Longitude is required")),
 		logo: Yup.mixed()
-			.required()
+			.required(t("Logo is required"))
 			.test(
 				"fileSize",
 				"file too large",
@@ -57,16 +57,17 @@ const ValidationSchemaForRestaurant = () => {
 				(value) => value && IMAGE_SUPPORTED_FORMATS.includes(value.type)
 			),
 		cover_photo: Yup.mixed()
-			.required()
+			.nullable()
+			.notRequired()
 			.test(
 				"fileSize",
 				"file too large",
-				(value) => value === null || (value && value.size <= FILE_SIZE)
+				(value) => !value || value.size <= FILE_SIZE
 			)
 			.test(
 				"fileFormat",
 				t("Unsupported Format"),
-				(value) => value && IMAGE_SUPPORTED_FORMATS.includes(value.type)
+				(value) => !value || IMAGE_SUPPORTED_FORMATS.includes(value.type)
 			),
 		email: Yup.string()
 			.email("Must be a valid email")

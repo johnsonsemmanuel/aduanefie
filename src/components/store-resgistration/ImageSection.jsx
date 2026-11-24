@@ -38,10 +38,10 @@ const ImageSection = ({
 								color: theme.palette.neutral[1000],
 							}}
 						>
-							{t("Business Cover")}<span style={{ color: "red" }}>*</span>
+							{t("Business Cover")} <span style={{ fontSize: "11px", opacity: 0.7 }}>({t("Optional")})</span>
 						</InputLabel>
 						<Typography fontSize="10px" mt={.25}>
-							{t("JPG, JPEG, PNG,WEBP  Less Than 1MB (Ratio 2:1)")}
+							{t("JPG, JPEG, PNG, WEBP Less Than 2MB (Ratio 2:1)")}
 						</Typography>
 					</Stack>
 					<ImageUploaderWithPreview
@@ -93,7 +93,7 @@ const ImageSection = ({
 							{t("Business Logo")}<span style={{ color: "red" }}>*</span>
 						</InputLabel>
 						<Typography fontSize="10px" mt={.25}>
-							{t("JPG, JPEG, PNG,WEBP Less Than 1MB (Ratio 1:1)")}
+							{t("JPG, JPEG, PNG, WEBP Less Than 2MB (Ratio 1:1)")}
 						</Typography>
 					</Stack>
 					<ImageUploaderWithPreview

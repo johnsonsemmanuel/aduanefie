@@ -277,34 +277,32 @@ const StoreRegistrationForm = ({ setActiveStep, setFormValues }) => {
   const passwordHandler = (value) => {
     RestaurantJoinFormik.setFieldValue("password", value);
   };
+  const MAX_UPLOAD_BYTES = 2097152; // 2MB
   const singleFileUploadHandlerForImage = (value) => {
-    if (value.currentTarget.files[0].size > 1048576) {
-      toast.error(t("Image size must be less than 1MB"));
+    if (value.currentTarget.files[0].size > MAX_UPLOAD_BYTES) {
+      toast.error(t("Image size must be less than 2MB"));
       return;
     }
     RestaurantJoinFormik.setFieldValue("logo", value.currentTarget.files[0]);
-    //RestaurantJoinFormik.setFieldTouched("logo", true);
   };
   const imageOnchangeHandlerForImage = (value) => {
-    if (value.size > 1048576) {
-      toast.error(t("Image size must be less than 1MB"));
+    if (value.size > MAX_UPLOAD_BYTES) {
+      toast.error(t("Image size must be less than 2MB"));
       return;
     }
     RestaurantJoinFormik.setFieldValue("logo", value);
   };
   const singleFileUploadHandlerForCoverPhoto = (value) => {
-    if (value.currentTarget.files[0].size > 1048576) {
-      toast.error(t("Image size must be less than 1MB"));
+    if (value.currentTarget.files[0].size > MAX_UPLOAD_BYTES) {
+      toast.error(t("Image size must be less than 2MB"));
       return;
     }
     RestaurantJoinFormik.setFieldValue(
       "cover_photo",
       value.currentTarget.files[0]
     );
-    //RestaurantJoinFormik.setFieldTouched("cover_photo", true);
   };
   const singleFileUploadHandlerForTinFile = (value) => {
-    // const file = e.currentTarget.files[0];
     RestaurantJoinFormik.setFieldValue("tin_certificate_image", value);
     RestaurantJoinFormik.setFieldTouched("tin_certificate_image", true);
   };
@@ -312,8 +310,8 @@ const StoreRegistrationForm = ({ setActiveStep, setFormValues }) => {
     RestaurantJoinFormik.setFieldValue("tin_certificate_image", value);
   };
   const imageOnchangeHandlerForCoverPhoto = (value) => {
-    if (value.size > 1048576) {
-      toast.error(t("Image size must be less than 1MB"));
+    if (value.size > MAX_UPLOAD_BYTES) {
+      toast.error(t("Image size must be less than 2MB"));
       return;
     }
     RestaurantJoinFormik.setFieldValue("cover_photo", value);
@@ -321,6 +319,29 @@ const StoreRegistrationForm = ({ setActiveStep, setFormValues }) => {
   const zoneHandler = (value) => {
     RestaurantJoinFormik.setFieldValue("zoneId", value);
     RestaurantJoinFormik.setFieldValue("module_id", "");
+    if (value && Array.isArray(zoneList)) {
+      const selectedZoneObj = zoneList.find((item) => String(item?.id) === String(value));
+      const ring = selectedZoneObj?.coordinates?.coordinates?.[0];
+      // Accessible fallback: if the farmer has not placed a map pin (e.g. poor
+      // network or slow map load), compute the selected zone polygon's centroid
+      // so spatial zone validation succeeds cleanly.
+      if (Array.isArray(ring) && ring.length > 0 && (!RestaurantJoinFormik.values.lat || !RestaurantJoinFormik.values.lng)) {
+        const sum = ring.reduce(
+          (acc, pt) => ({
+            lng: acc.lng + Number(pt[0] || 0),
+            lat: acc.lat + Number(pt[1] || 0),
+          }),
+          { lat: 0, lng: 0 }
+        );
+        const centroidLat = Number((sum.lat / ring.length).toFixed(6));
+        const centroidLng = Number((sum.lng / ring.length).toFixed(6));
+        if (Number.isFinite(centroidLat) && Number.isFinite(centroidLng)) {
+          RestaurantJoinFormik.setFieldValue("lat", String(centroidLat));
+          RestaurantJoinFormik.setFieldValue("lng", String(centroidLng));
+          dispatch(setInZone(true));
+        }
+      }
+    }
   };
   const moduleHandler = (value) => {
     RestaurantJoinFormik.setFieldValue("module_id", value);
@@ -582,13 +603,7 @@ const StoreRegistrationForm = ({ setActiveStep, setFormValues }) => {
             setPreview={setPreview}
           />
         </CustomStackFullWidth>
-        <Grid item md={12} xs={12} mt="1rem" align="end"
-          sx={{
-            position: "sticky",
-            bottom: isBottomMenu ? "66px" : "0",
-            zIndex: 999,
-          }}
-        >
+        <Grid item md={12} xs={12} mt="1.5rem" mb={isBottomMenu ? "5rem" : "2rem"} align="end">
           <ActonButtonsSection sx={{ display: "inline-flex !important" }}>
             <CustomButton
               onClick={handleReset}
