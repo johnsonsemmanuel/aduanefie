@@ -93,3 +93,50 @@ test('primary navigation follows the exact four short labels', () => {
   assert.equal(navigation.isMarketplaceRoute('/'), false);
   assert.equal(navigation.isMarketplaceRoute('/welcome'), false);
 });
+
+test('catalogue waits for the requested market instead of showing stale selection', () => {
+  const module = { id: 2, slug: 'wholesale', module_type: 'grocery' };
+  for (const identifier of [2, '2', 'wholesale', 'grocery']) {
+    assert.equal(navigation.matchesMarketplaceModule(identifier, module), true);
+  }
+  for (const identifier of [1, 'equipment', null, undefined]) {
+    assert.equal(navigation.matchesMarketplaceModule(identifier, module), false);
+  }
+  assert.equal(navigation.matchesMarketplaceModule('2', null), false);
+});
+
+test('search distinguishes location requirements from empty results and other failures', () => {
+  const { searchNeedsLocation } = load('src/utils/searchFailure.js');
+  for (const code of ['longitude-latitude', 'zoneId']) {
+    assert.equal(searchNeedsLocation({ response: { data: { errors: [{ code }] } } }), true);
+  }
+  for (const error of [null, {}, { response: { data: { errors: [] } } }, { response: { data: { errors: [{ code: 'Unauthorized' }] } } }]) {
+    assert.equal(searchNeedsLocation(error), false);
+  }
+});
+
+test('API location validation keys become readable messages without changing other errors', () => {
+  const { apiErrorMessage } = load('src/utils/apiErrorMessage.js');
+  assert.equal(apiErrorMessage('messages.longitude-latitude_required'), 'Choose a delivery location to continue.');
+  assert.equal(apiErrorMessage('messages.zone_id_required'), 'Choose a delivery location to check availability.');
+  assert.equal(apiErrorMessage('Account is inactive'), 'Account is inactive');
+  assert.equal(apiErrorMessage(undefined), 'Something went wrong. Please try again.');
+});
+
+test('single API failures show one readable message and expired sessions still clear', () => {
+  const messages = [], routes = [], removed = [];
+  const { apiErrorMessage } = load('src/utils/apiErrorMessage.js');
+  const api = load('src/api-manage/api-error-response/ErrorResponses.js', {
+    'utils/apiErrorMessage': { apiErrorMessage },
+    'react-hot-toast': { default: { error: message => messages.push(message) } },
+    i18next: { t: value => value },
+    'next/router': { default: { push: value => routes.push(value) } },
+  }, { window: { localStorage: { getItem: () => 'expired', removeItem: key => removed.push(key) } } });
+  api.onSingleErrorResponse({ message: 'Request failed with status code 403', response: { status: 403, data: { message: 'messages.longitude-latitude_required' } } });
+  assert.deepEqual(messages, ['Choose a delivery location to continue.']);
+  messages.length = 0;
+  api.onSingleErrorResponse({ response: { status: 401, data: { message: 'Unauthorized' } } });
+  assert.deepEqual(removed, ['token']);
+  assert.deepEqual(routes, ['/home']);
+  assert.equal(messages.length, 1);
+});

@@ -1,3 +1,5 @@
+import { readCurrentLocation } from "helper-functions/validLocation";
+import { ModuleTypes } from "helper-functions/moduleTypes";
 import React, { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import CustomSearch from "../../custom-search/CustomSearch";
@@ -92,7 +94,7 @@ const ManageSearch = ({
               },
             },
             undefined,
-            { shallow: true },
+            { shallow: true }
           );
         } else {
           router.push({
@@ -114,20 +116,20 @@ const ManageSearch = ({
     isRefetching: isRefetchingItemOrStoreSuggestion,
   } = useGetItemOrStore(removeSpecialCharacters(searchValue));
 
-  let searchTimeout;
-
-  const getSearchSuggestions = async () => {
-    if (searchTimeout) {
-      clearTimeout(searchTimeout); // Clear the previous timeout
-    }
-
-    searchTimeout = setTimeout(async () => {
-      await refetchItemOrStoreSuggestion(); // Execute the function after 500ms
-    }, 500);
-  };
+  useEffect(() => {
+    const hasLocation = Boolean(
+      readCurrentLocation(localStorage.getItem("currentLatLng"))
+    );
+    if (
+      !searchValue?.trim() ||
+      (getCurrentModuleType() !== ModuleTypes.SERVICE && !hasLocation)
+    )
+      return;
+    const timer = setTimeout(() => refetchItemOrStoreSuggestion(), 500);
+    return () => clearTimeout(timer);
+  }, [searchValue, refetchItemOrStoreSuggestion]);
 
   useEffect(() => {
-    getSearchSuggestions();
     if (isFocused.current && searchValue === "" && !isClearing.current) {
       setIsEmpty(true);
       setOpenSearchSuggestions(true);

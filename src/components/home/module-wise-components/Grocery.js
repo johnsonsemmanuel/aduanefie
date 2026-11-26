@@ -126,13 +126,14 @@ const Grocery = (props) => {
 
       <S>
         <CustomContainer>
-          <Banners />
-        </CustomContainer>
-      </S>
-      <S>
-        <CustomContainer>
           {/* new feature */}
           <TodaysDeals />
+        </CustomContainer>
+      </S>
+
+      <S>
+        <CustomContainer>
+          <Banners />
         </CustomContainer>
       </S>
 

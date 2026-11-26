@@ -24,7 +24,7 @@ const STALE_TIME = 1000 * 60 * 15;
 // persisted copy is returned as `data` rather than passed as react-query's
 // `initialData`: initialData is only honoured when the query is first created,
 // which on a reload is one render before rehydration has restored anything.
-export default function useGetLandingPage() {
+export default function useGetLandingPage(serverData) {
   const dispatch = useDispatch();
   const isRehydrated = useIsRehydrated();
   const cached = useSelector((state) => state.storedData?.landingPage);
@@ -39,6 +39,7 @@ export default function useGetLandingPage() {
     // Until rehydration lands the store still holds initialState, so deciding
     // now would discard the persisted copy and refetch on every reload.
     enabled: isRehydrated && cachedIsStale,
+    initialData: serverData || undefined,
     staleTime: STALE_TIME,
     cacheTime: 1000 * 60 * 30,
     onSuccess: (data) => {

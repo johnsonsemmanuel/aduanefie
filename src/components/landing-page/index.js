@@ -1,11 +1,9 @@
 import { alpha, Button, NoSsr, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import AvailableZoneSection from "components/landing-page/AvailableZoneSection";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-import { useGeolocated } from "react-geolocated";
 import CookiesConsent from "../CookiesConsent";
 import PushNotificationLayout from "../PushNotificationLayout";
 import HeroSection from "./hero-section/HeroSection";
@@ -13,6 +11,8 @@ import CustomContainer from "components/container";
 import Banners from "components/landing-page/Banners";
 import Box from "@mui/material/Box";
 
+const AvailableZoneSection = dynamic(() => import("./AvailableZoneSection"));
+const Testimonials = dynamic(() => import("./Testimonials"), { ssr: false });
 const ComponentTwo = dynamic(() => import("./ComponentTwo"));
 const DiscountBanner = dynamic(() => import("./DiscountBanner"));
 const Registration = dynamic(() => import("./Registration"));
@@ -27,9 +27,6 @@ const FaqTabSection = dynamic(() => import("./FaqTabSection"));
 const MapModal = dynamic(() => import("../Map/MapModal"));
 
 const LandingPage = ({ configData, landingPageData }) => {
-  const Testimonials = dynamic(() => import("./Testimonials"), {
-    ssr: false,
-  });
 
   // console.log({data})
   const [location, setLocation] = useState(undefined);
@@ -37,13 +34,6 @@ const LandingPage = ({ configData, landingPageData }) => {
   const theme = useTheme();
   const isSmall = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const { coords } = useGeolocated({
-    positionOptions: {
-      enableHighAccuracy: false,
-    },
-    userDecisionTimeout: 5000,
-    isGeolocationEnabled: true,
-  });
   useEffect(() => {
     setLocation(JSON.stringify(localStorage.getItem("location")));
   }, []);
@@ -164,7 +154,6 @@ const LandingPage = ({ configData, landingPageData }) => {
           <MapModal
             open={open}
             handleClose={handleClose}
-            coords={coords}
             disableAutoFocus
           />
         )}

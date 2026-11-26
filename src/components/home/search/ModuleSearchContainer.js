@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Box } from "@mui/material";
+import { Alert, Box, Button, Stack, Typography } from "@mui/material";
+import dynamic from "next/dynamic";
+import { useTranslation } from "react-i18next";
+import { searchNeedsLocation } from "utils/searchFailure";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
 import { getCurrentModuleType } from "helper-functions/getCurrentModuleType";
@@ -29,6 +32,8 @@ import ServiceSearchBanner from "../module-wise-components/service/components/gl
 import { getServiceSections } from "../module-wise-components/service/serviceSectionsConfig";
 import { DESKTOP_LAYOUT_MEDIA_QUERY } from "utils/breakpoints";
 
+const MapModal = dynamic(() => import("components/Map/MapModal"));
+
 const BANNER_MAP = {
   [ModuleTypes.FOOD]: FoodSearchBanner,
   [ModuleTypes.GROCERY]: GrocerySearchBanner,
@@ -55,6 +60,8 @@ const ModuleSearchContainer = ({
   searchQuery,
 }) => {
   const router = useRouter();
+  const { t } = useTranslation();
+  const [locationOpen, setLocationOpen] = useState(false);
   const dispatch = useDispatch();
   const moduleType = getCurrentModuleType();
 
@@ -102,7 +109,7 @@ const ModuleSearchContainer = ({
         appliedFilters.category_ids,
         appliedFilters.quick_action,
       ].filter(Boolean).length,
-    [appliedFilters],
+    [appliedFilters]
   );
 
   const { data: categoriesResponse } = useGetCategories(searchValue);
@@ -120,8 +127,7 @@ const ModuleSearchContainer = ({
   }, [router.isReady, brand_id, dispatch]);
 
   const isReady =
-    router.isReady &&
-    (!!searchValue || (data_type === "brand" && !!brand_id));
+    router.isReady && (!!searchValue || (data_type === "brand" && !!brand_id));
   const isAllTab = activeTab === "all";
   const isItemsTab = activeTab === "items";
   const isStoresTab = activeTab === "restaurants";
@@ -130,7 +136,7 @@ const ModuleSearchContainer = ({
   const parsedBrandIdDirect = Number(brand_id);
   const activeBrandIds = useMemo(
     () => (Number.isFinite(parsedBrandIdDirect) ? [parsedBrandIdDirect] : []),
-    [parsedBrandIdDirect],
+    [parsedBrandIdDirect]
   );
 
   const baseParams = {
@@ -145,6 +151,8 @@ const ModuleSearchContainer = ({
 
   const {
     data: itemsData,
+    error: itemsError,
+    refetch: retryItems,
     isLoading: itemsLoading,
     isFetchingNextPage: itemsFetchingNext,
     hasNextPage: itemsHasNext,
@@ -157,10 +165,14 @@ const ModuleSearchContainer = ({
     },
     () => {},
     isReady && (isAllTab || isItemsTab),
+    "",
+    true
   );
 
   const {
     data: storesData,
+    error: storesError,
+    refetch: retryStores,
     isLoading: storesLoading,
     isFetchingNextPage: storesFetchingNext,
     hasNextPage: storesHasNext,
@@ -173,11 +185,13 @@ const ModuleSearchContainer = ({
     },
     () => {},
     isReady && (isAllTab || isStoresTab),
+    "",
+    true
   );
 
   const { data: exclusiveDealsData } = useGetExclusiveDealsStores(
     { search: searchValue, ...appliedFilters },
-    isReady && isAllTab,
+    isReady && isAllTab
   );
   const exclusiveStores = exclusiveDealsData?.stores ?? [];
 
@@ -205,11 +219,15 @@ const ModuleSearchContainer = ({
   const stores = storesData?.pages?.flatMap((p) => p?.stores ?? []) ?? [];
   const itemsTotal =
     itemsData?.pages?.[0]?.total_count_item ??
-    itemsData?.pages?.[0]?.total_size ?? 0;
+    itemsData?.pages?.[0]?.total_size ??
+    0;
   const storesTotal =
     storesData?.pages?.[0]?.total_count_store ??
-    storesData?.pages?.[0]?.total_size ?? 0;
+    storesData?.pages?.[0]?.total_size ??
+    0;
 
+  const needsLocation =
+    searchNeedsLocation(itemsError) || searchNeedsLocation(storesError);
   const SearchBanner = BANNER_MAP[moduleType] ?? FoodSearchBanner;
   const getSections = SECTIONS_MAP[moduleType] ?? (() => []);
 
@@ -232,32 +250,77 @@ const ModuleSearchContainer = ({
               />
             </Box>
             <SearchBanner zoneid={zoneid} searchQuery={searchQuery} />
-            <ModuleSearchResult
-              searchValue={searchValue}
-              configData={configData}
-              activeTab={activeTab}
-              onTabChange={handleTabChange}
-              items={items}
-              stores={stores}
-              itemsTotal={itemsTotal}
-              storesTotal={storesTotal}
-              itemsLoading={itemsLoading}
-              storesLoading={storesLoading}
-              itemsHasNext={itemsHasNext}
-              storesHasNext={storesHasNext}
-              itemsFetchingNext={itemsFetchingNext}
-              storesFetchingNext={storesFetchingNext}
-              fetchMoreItems={fetchMoreItems}
-              fetchMoreStores={fetchMoreStores}
-              exclusiveStores={exclusiveStores}
-              appliedFilterCount={appliedFilterCount}
-              onFilterOpen={(e) => setFilterAnchorEl(e.currentTarget)}
-            />
+            {itemsError || storesError ? (
+              <Alert severity={needsLocation ? "info" : "error"} sx={{ m: 2 }}>
+                <Stack spacing={1.5}>
+                  <Typography sx={{ fontWeight: 600 }}>
+                    {t(
+                      needsLocation
+                        ? "Choose a delivery location to search this market"
+                        : "Search could not load"
+                    )}
+                  </Typography>
+                  <Typography sx={{ fontSize: 15, lineHeight: 1.6 }}>
+                    {t(
+                      needsLocation
+                        ? "Your search is saved. Set your delivery location to check matching produce and suppliers."
+                        : "We could not retrieve the results. Please try again."
+                    )}
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    sx={{ minHeight: 44, alignSelf: "flex-start" }}
+                    onClick={() => {
+                      if (needsLocation) setLocationOpen(true);
+                      else {
+                        retryItems();
+                        retryStores();
+                      }
+                    }}
+                  >
+                    {t(
+                      needsLocation
+                        ? "Choose delivery location"
+                        : "Retry search"
+                    )}
+                  </Button>
+                </Stack>
+              </Alert>
+            ) : (
+              <ModuleSearchResult
+                searchValue={searchValue}
+                configData={configData}
+                activeTab={activeTab}
+                onTabChange={handleTabChange}
+                items={items}
+                stores={stores}
+                itemsTotal={itemsTotal}
+                storesTotal={storesTotal}
+                itemsLoading={itemsLoading}
+                storesLoading={storesLoading}
+                itemsHasNext={itemsHasNext}
+                storesHasNext={storesHasNext}
+                itemsFetchingNext={itemsFetchingNext}
+                storesFetchingNext={storesFetchingNext}
+                fetchMoreItems={fetchMoreItems}
+                fetchMoreStores={fetchMoreStores}
+                exclusiveStores={exclusiveStores}
+                appliedFilterCount={appliedFilterCount}
+                onFilterOpen={(e) => setFilterAnchorEl(e.currentTarget)}
+              />
+            )}
           </>
         }
         sections={getSections()}
       />
 
+      {locationOpen && (
+        <MapModal
+          open={locationOpen}
+          handleClose={() => setLocationOpen(false)}
+          fromStore
+        />
+      )}
       <FoodSearchFilterDrawer
         anchorEl={filterAnchorEl}
         onClose={() => setFilterAnchorEl(null)}

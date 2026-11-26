@@ -45,6 +45,7 @@ const ModeSwitcherModal = ({ open, onClose, isGreeting = false }) => {
   // in border weight, active background, or hover treatment. Size/layout stay
   // with each card; only the themed surface is shared.
   const cardSurfaceSx = (isActive) => ({
+    width: "100%", textAlign: "start", font: "inherit", color: theme.palette.text.primary, minHeight: 44,
     bgcolor: isActive ? theme.palette.primary.lite : theme.palette.background.paper,
     border: "1.5px solid",
     borderColor: isActive ? theme.palette.primary.main : theme.palette.divider,
@@ -111,6 +112,9 @@ const ModeSwitcherModal = ({ open, onClose, isGreeting = false }) => {
     return (
       <Grid item xs={12} sm={6} key={mod.id}>
         <Box
+          component="button"
+          type="button"
+          aria-pressed={isActive}
           onClick={() => handleSelectMode(mod)}
           sx={{
             cursor: "pointer",
@@ -182,6 +186,7 @@ const ModeSwitcherModal = ({ open, onClose, isGreeting = false }) => {
   return (
     <CustomModal
       openModal={open}
+      ariaLabelledby="marketplace-dialog-title"
       handleClose={handleCloseModal}
       closeButton
       maxWidth="620px"
@@ -189,6 +194,8 @@ const ModeSwitcherModal = ({ open, onClose, isGreeting = false }) => {
       <Box sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2.5, sm: 3 }, pt: 0.5 }}>
         <Box sx={{ mb: 2 }}>
           <Typography
+            component="h2"
+            id="marketplace-dialog-title"
             variant="h6"
             sx={{
               fontWeight: 700,
@@ -231,6 +238,9 @@ const ModeSwitcherModal = ({ open, onClose, isGreeting = false }) => {
                 return (
                   <Grid item xs={12} sm={6} key={mod.id}>
                     <Box
+                      component="button"
+                      type="button"
+                      aria-pressed={isActive}
                       onClick={() => handleSelectMode(mod)}
                       sx={{
                         cursor: "pointer",

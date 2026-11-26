@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "utils/apiErrorMessage";
 import toast from "react-hot-toast";
 import { t } from "i18next";
 import Router from "next/router";
@@ -10,7 +11,7 @@ export const handleTokenExpire = (item, status) => {
       Router.push("/home", undefined, { shallow: true });
     }
   } else {
-    toast.error(item?.message, {
+    toast.error(t(apiErrorMessage(item?.message)), {
       id: "error",
     });
   }
@@ -54,8 +55,11 @@ export const onSingleErrorResponse = (error) => {
   const message =
     error?.response?.data?.message ||
     (typeof errors === "string" ? errors : undefined);
-  toast.error(message, {
+  if (error?.response?.status === 401) {
+    handleTokenExpire(error, 401);
+    return;
+  }
+  toast.error(t(apiErrorMessage(message)), {
     id: "error",
   });
-  handleTokenExpire(error, error?.response?.status);
 };

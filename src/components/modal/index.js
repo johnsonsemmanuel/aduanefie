@@ -1,7 +1,7 @@
 import { useTheme } from "@emotion/react";
-import { Clear } from "@mui/icons-material";
-import { Box, Dialog, Drawer, Stack, useMediaQuery } from "@mui/material";
+import { Box, Dialog, Drawer, useMediaQuery } from "@mui/material";
 import PropTypes from "prop-types";
+import PanelHeader from "components/common/PanelHeader";
 import { MOBILE_LAYOUT_MEDIA_QUERY } from "utils/breakpoints";
 
 const CustomModal = (props) => {
@@ -15,6 +15,7 @@ const CustomModal = (props) => {
     drawerHeight,
     disableContentOverflowClip,
     blurBackdrop,
+    ariaLabelledby,
   } = props;
   const handleCloseModal = (event, reason) => {
     event?.stopPropagation?.();
@@ -31,21 +32,7 @@ const CustomModal = (props) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(MOBILE_LAYOUT_MEDIA_QUERY);
 
-  const closeButtonNode = closeButton && (
-    <Stack direction="row" justifyContent="flex-end">
-      <Box
-        onClick={handleCloseModal}
-        sx={{
-          cursor: "pointer",
-          color: theme.palette.text.primary,
-          mt: 1.3,
-          mr: 1.3,
-        }}
-      >
-        <Clear sx={{ height: "16px" }} />
-      </Box>
-    </Stack>
-  );
+  const closeButtonNode = closeButton && <PanelHeader onClose={handleCloseModal} />;
 
   if (isMobile) {
     return (
@@ -67,6 +54,9 @@ const CustomModal = (props) => {
             : undefined
         }
         PaperProps={{
+          role: "dialog",
+          "aria-modal": true,
+          "aria-labelledby": ariaLabelledby,
           sx: {
             width: "calc(100% - 16px)",
             maxWidth: "540px",
@@ -102,6 +92,7 @@ const CustomModal = (props) => {
 
   return (
     <Dialog
+      aria-labelledby={ariaLabelledby}
       open={openModal}
       onClose={handleCloseModal}
       maxWidth={maxWidth ? false : "sm"}

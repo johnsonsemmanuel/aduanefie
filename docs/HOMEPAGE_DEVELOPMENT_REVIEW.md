@@ -1,0 +1,53 @@
+# Homepage and panel review
+
+Development review against frontend main `e7e97975` using the real configured API and owner preview. No orders, registrations, recovery emails or payments were submitted. Production remains paused by Vercel; changes are for local review.
+
+## Verified problems and repairs
+
+| Observed behaviour | Change |
+| --- | --- |
+| Welcome reused the shopping toolbar: location, cart, search and offer filters appeared before visitors chose a market. | A separate brand header orients the visitor and links directly to Shop. The catalogue retains its shopping tools. |
+| Hero supporting text was 12px on a 390px phone; body copy used heading elements and a vague extra tagline. | One clear H1; 16px supporting paragraph; market choices immediately follow. The CMS headline/subtitle remain supported. |
+| Location entry dominated the introduction despite catalogue browsing working without it. | Optional delivery-check disclosure, with the location form mounted only after opening it. Removed the introduction's automatic geolocation hook. |
+| Cookie card covered much of the phone viewport. | Compact preferences card; full configured notice remains expandable; existing Accept/Deny storage contract retained. |
+| Profile sheet had no visible title, empty Partner Portals section, tiny pale support chips and navigation ahead of sign-in. | Named, bounded dialog; sign-in first; account menu and orders retained; 44px outlined help links; empty section removed. |
+| Shared modal close control was a clickable div with a 16px icon. | Shared PanelHeader with a labelled 44px close button. MUI focus management and Escape handling retained. |
+| Cart left page scrolling enabled, used an invisible backdrop, and placed a close tab outside the phone viewport. | Normal modal scroll lock/backdrop; offscreen tab hidden on phones; labelled close button and cart dialog. No cart mutation logic changed. |
+| Market switch controls, market cards and mobile search trigger were mouse-only boxes. | Native buttons, labelled search and pressed state, with a named market-selection dialog. |
+| Shop could show a blank body while module data loaded, or briefly render the previous market during URL synchronization. | Visible loading skeleton/status and retryable module failure; the feed waits until the selected market matches the requested ID/slug/type. |
+| Mobile category images were clipped underneath the expanded fixed header after increasing control hit areas. | Shared HeaderComponent measures its content with ResizeObserver; MainLayout uses that height rather than stale route constants once mounted. |
+| “Today's Deals” was populated by `useGetPopularItemsNearby`, not discounted items, and claimed an offer deadline. | Renamed to Popular produce; removed unsupported urgency; neutral card surface and readable text. Products precede promotional banners. |
+| Recommendation copy said “Near You” without a saved location. | Neutral discovery heading/body and no location claim in fallback badges when coordinates are absent. |
+| Welcome fetched two independent API payloads sequentially, then could fetch CMS content again client-side. | Fetch independent payloads concurrently; seed shared landing query from server props. |
+
+| Search displayed “No Groceries found” during an actual product API 500. Autocomplete independently emitted a raw location-validation key. | Search failures have a retry state instead of false empty results. Explicit location failures have a picker action. Autocomplete waits for coordinates and its debounce timer is cancelled on change/unmount. Known location translation keys are readable. |
+| Server logs showed `count()` receiving an empty string for omitted brand filters. | Backend `22917c2d` normalizes optional category/brand query lists and excludes malformed IDs; 73 backend tests / 3,179 assertions pass. Railway deployment `b9b401e5-eb57-4e72-9f98-331a4746149a` is SUCCESS; ordinary, empty-list and malformed-filter item searches return HTTP 200 with two Tomato products. Backend CI is green. |
+
+## Further gaps requiring separate work
+
+- Wholesale cards prominently show price without enough visible pack-size, unit, minimum-quantity and fulfilment context. Verify backend fields and purchase semantics before adding labels; do not assume every quoted price is per kilogram.
+- Product duplication remains between popular, top picks and recommendation sections. Use measured engagement and actual catalogue diversity to choose the final merchandising order; no fake stock or artificial offers were added.
+- A CMS promotional image claims cross-border trade readiness even though trade commitments are disabled. Replace the campaign asset with accurate approved content before relaunch.
+- Several brand links show zero stores; filter by actual saleable availability after confirming brand API counts.
+- “What's New” presents a large seller strip with many closed sellers. Prioritise available sellers once availability/timezone semantics have been verified.
+- Footer contains unavailable-app badges and lengthy navigation; review content and language consistency separately.
+- Cart populated-state, signed-in Profile and checkout remain unverified without authorised test accounts/data. Empty cart and guest paths do not establish transaction readiness.
+- The build reports welcome initial JS reduced from 915 kB to 733 kB after deferring optional location components; Shop remains about 1.18 MB. This is a bundle-size comparison, not a measured production speed improvement. The server payload remains large, and home mounts many feeds. Bundle/runtime measurement and below-fold query deferral are the next performance pass; no production speed claim is made from development compilation timings.
+- Cookie wording from the CMS reads like broad content/terms consent. This change preserves that notice; the notice and actual optional tracking behaviour need a separate policy/implementation review.
+
+Reference checks: [W3C modal dialog guidance](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and [minimum text contrast](https://www.w3.org/WAI/WCAG20/Understanding/contrast-minimum.html). This is not a full accessibility conformance audit.
+
+## Verification
+
+- Final local production build completed with exit code 0, including type checking, compilation, page generation and packaging. 14 frontend regressions pass.
+- Backend: 73 tests / 3,179 assertions; CI green; deployment `b9b401e5-eb57-4e72-9f98-331a4746149a` SUCCESS on `22917c2d6bf770a3bee0dfcf42c50eacaa7aaf18`.
+- Welcome at 320px, 390px and 1440px: no horizontal page overflow; one H1; mobile supporting copy 16px, desktop 18px. Desktop Shop at 1440px also has no page overflow.
+- At 390px, actual shopping header bottom is 157px and the first category image starts at 167px. The catalogue is no longer clipped.
+- Fresh-origin cookie card: 169px tall, bottom 771px, navigation top 779px. Deny dismisses it and survives reload. The configured full notice remains expandable.
+- Profile and market sheets have visible labelled close controls. Market Escape dismissal returns focus to its trigger. Empty cart is a named dialog; body scrolling is locked and its close target measures 44×44px.
+- Home → Shop → Home and normal search submission were exercised against the real API. “Tomato” renders two matching products. The actual Retry action recovered from the previous HTTP 500 after API deployment. The final search session recorded no console errors.
+- Delivery disclosure starts without mounting the location form and loads the form when opened. No geolocation permission was granted and no address, registration, order or payment was submitted.
+- Frontend is saved on `codex/homepage-development-review` in `/home/emmanuel-johnson-excellent/.codex/worktrees/aduanefie-homepage-review`. Local preview: http://localhost:3011/. Its process ID is recorded in `/tmp/aduanefie-home-preview.pid`. Production frontend remains the paused Vercel release; this visual batch is for development review.
+- Initial-JS report: welcome 733 kB, Shop approximately 1.18 MB; shared JS 630 kB. These remain substantial and require a dedicated performance pass.
+
+Evidence is stored in the workspace under `docs/ux-audit-evidence/home-review/`: welcome before/after, mobile/desktop Shop, compact cookie panel, guest Profile, market switcher, empty cart, actual search failure and recovered search. Real-device keyboard/gesture behaviour and authenticated/populated cart journeys remain outside this review.

@@ -1,40 +1,14 @@
-import {
-  Box,
-  Chip,
-  Drawer,
-  IconButton,
-  Stack,
-  Typography,
-  useTheme,
-} from "@mui/material";
-import { useRouter } from "next/router";
+import Link from "next/link";
+import { Box, Button, Drawer, Stack, Typography } from "@mui/material";
 import { t } from "i18next";
 import useGetGroupedCart from "../../api-manage/hooks/react-query/add-cart/useGetGroupedCart";
 import AccountMenuPanel from "./second-navbar/account-popover/AccountMenuPanel";
-import { CustomButtonPrimary } from "styled-components/CustomButtons.style";
+import PanelHeader from "components/common/PanelHeader";
 
-const MARKETPLACE_LINKS = [
-  { label: "Home", path: "/", icon: "fi fi-rr-home" },
-  { label: "Track Order", path: "/track-order", icon: "fi fi-rr-truck-side" },
-];
-
-const PARTNER_SUPPORT_LINKS = [
-  { label: "Getting started", path: "/welcome", icon: "fi fi-rr-info" },
-  { label: "Help & Support", path: "/help-and-support", icon: "fi fi-rr-headset" },
-];
-
-const PARTNER_PORTAL_LINKS = [];
-
-const ProfileDrawer = ({ open, onClose, onSignInClick }) => {
-  const theme = useTheme();
-  const router = useRouter();
+export default function ProfileDrawer({ open, onClose, onSignInClick }) {
   const { refetch: cartListRefetch } = useGetGroupedCart();
-
-  let token;
-  if (typeof window !== "undefined") {
-    token = localStorage.getItem("token");
-  }
-
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("token") : null;
   return (
     <Drawer
       anchor="bottom"
@@ -42,279 +16,61 @@ const ProfileDrawer = ({ open, onClose, onSignInClick }) => {
       onClose={onClose}
       sx={{ zIndex: 1400 }}
       PaperProps={{
+        role: "dialog",
+        "aria-modal": true,
+        "aria-labelledby": "profile-panel-title",
         sx: {
           width: "100%",
-          maxWidth: "100%",
-          height: "90vh",
-          backgroundColor: "background.default",
-          borderTopLeftRadius: "16px",
-          borderTopRightRadius: "16px",
+          maxWidth: 560,
+          mx: "auto",
+          maxHeight: "90dvh",
+          borderRadius: "20px 20px 0 0",
+          bgcolor: "background.paper",
           overflow: "hidden",
+          pb: "env(safe-area-inset-bottom, 0px)",
         },
       }}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="flex-end"
-        sx={{
-          px: "12px",
-          pt: "6px",
-          pb: "6px",
-          backgroundColor: "background.default",
-        }}
-      >
-        <IconButton
-          onClick={onClose}
-          aria-label={t("Close")}
-          sx={{ p: "6px", color: "text.primary" }}
-        >
-          <i
-            className="fi fi-rr-cross-small"
-            style={{ fontSize: "22px", lineHeight: 1, display: "flex" }}
-          />
-        </IconButton>
-      </Stack>
-      {/* Header */}
-      {/* <Stack
-        direction="row"
-        alignItems="center"
-        gap="8px"
-        sx={{
-          px: "16px",
-          py: "12px",
-          height: "56px",
-          backgroundColor: "background.default",
-          borderBottom: `1px solid ${theme.palette.divider}`,
-        }}
-      >
-        <IconButton
-          onClick={onClose}
-          sx={{ p: "4px", color: "text.primary" }}
-          aria-label={token ? t("Back") : t("Close")}
-        >
-          <i
-            className={token ? "fi fi-rr-arrow-small-left" : "fi fi-rr-circle-xmark"}
-            style={{ fontSize: "20px", lineHeight: 1, display: "flex" }}
-          />
-        </IconButton>
-        <Typography
-          sx={{
-            fontSize: "18px",
-            fontWeight: 700,
-            color: "text.primary",
-            lineHeight: 1.1,
-            letterSpacing: "-0.54px",
-          }}
-        >
-          {t("Profile")}
-        </Typography>
-      </Stack> */}
-
-      {/* Body */}
+      <PanelHeader
+        title={t("Profile")}
+        titleId="profile-panel-title"
+        onClose={onClose}
+      />
       <Box
         sx={{
-          flex: 1,
           overflowY: "auto",
-          backgroundColor: "background.default",
-          px: "16px",
-          py: "16px",
+          overscrollBehavior: "contain",
+          p: 2,
           display: "flex",
           flexDirection: "column",
-          gap: "12px",
+          gap: 2,
         }}
       >
-        {/* Clear, visible mobile marketplace navigation */}
-        <Box
-          sx={{
-            backgroundColor: "background.paper",
-            borderRadius: "14px",
-            p: "14px",
-            border: `1px solid ${theme.palette.divider}`,
-          }}
-        >
-          <Typography
-            sx={{
-              fontSize: "12px",
-              fontWeight: 700,
-              color: theme.palette.primary.deep || "text.primary",
-              textTransform: "uppercase",
-              letterSpacing: "0.4px",
-              mb: 1.25,
-            }}
+        {!token && (
+          <Stack
+            spacing={1.5}
+            sx={{ p: 2, bgcolor: "background.secondary", borderRadius: 2 }}
           >
-            {t("Marketplace")}
-          </Typography>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: "8px",
-            }}
-          >
-            {MARKETPLACE_LINKS.map((item) => (
-              <Box
-                key={item.path}
-                onClick={() => {
-                  onClose?.();
-                  router.push(item.path);
-                }}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  px: "10px",
-                  py: "10px",
-                  borderRadius: "10px",
-                  bgcolor: theme.palette.background.secondary || "#EFE7D3",
-                  color: theme.palette.primary.deep || "#67513A",
-                  cursor: "pointer",
-                  "&:active": { opacity: 0.85 },
-                }}
-              >
-                <i className={item.icon} style={{ fontSize: "15px", lineHeight: 1, display: "flex" }} />
-                <Typography sx={{ fontSize: "12.5px", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {t(item.label)}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-
-          <Typography
-            sx={{
-              fontSize: "12px",
-              fontWeight: 700,
-              color: theme.palette.primary.deep || "text.primary",
-              textTransform: "uppercase",
-              letterSpacing: "0.4px",
-              mt: 1.75,
-              mb: 1,
-            }}
-          >
-            {t("Partners & Support")}
-          </Typography>
-          <Stack direction="row" flexWrap="wrap" gap={0.75}>
-            {PARTNER_SUPPORT_LINKS.map((item) => (
-              <Chip
-                key={item.path}
-                label={t(item.label)}
-                size="small"
-                clickable
-                onClick={() => {
-                  onClose?.();
-                  router.push(item.path);
-                }}
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  bgcolor: theme.palette.primary.deep || "#67513A",
-                  color: "#FFFFFF",
-                }}
-              />
-            ))}
-          </Stack>
-
-          <Typography
-            sx={{
-              fontSize: "11px",
-              fontWeight: 700,
-              color: theme.palette.text.secondary,
-              textTransform: "uppercase",
-              letterSpacing: "0.4px",
-              mt: 1.5,
-              mb: 0.75,
-            }}
-          >
-            {t("Partner Portals")}
-          </Typography>
-          <Stack direction="row" flexWrap="wrap" gap={0.75}>
-            {PARTNER_PORTAL_LINKS.map((portal) => (
-              <Chip
-                key={portal.href}
-                label={t(portal.label)}
-                size="small"
-                variant="outlined"
-                clickable
-                component="a"
-                href={portal.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  borderColor: theme.palette.primary.deep || "#67513A",
-                  color: theme.palette.primary.deep || "#67513A",
-                }}
-              />
-            ))}
-          </Stack>
-        </Box>
-
-        {/* Login/Signup intro card */}
-        <Box
-          sx={{
-            backgroundColor: "background.secondary",
-            borderRadius: "16px",
-            pt: "24px",
-            pb: "32px",
-            px: "20px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "20px",
-          }}
-        >
-          <Stack spacing="6px" sx={{ width: "100%", px: "16px" }}>
-            <Typography
-              sx={{
-                fontSize: "20px",
-                fontWeight: 700,
-                color: "neutral.1050",
-                lineHeight: 1.1,
-                letterSpacing: "-0.6px",
-                textAlign: "center",
-              }}
-            >
-              {t("Login or Signup")}
+            <Typography component="h3" sx={{ fontSize: 18, fontWeight: 700 }}>
+              {t("Welcome to Aduanefie")}
             </Typography>
             <Typography
-              sx={{
-                fontSize: "14px",
-                fontWeight: 400,
-                color: "neutral.500",
-                lineHeight: 1.2,
-                letterSpacing: "-0.42px",
-                textAlign: "center",
-              }}
+              sx={{ fontSize: 15, lineHeight: 1.6, color: "text.secondary" }}
             >
-              {t(
-                "To get more personalised & smooth experience please log in or sign up"
-              )}
+              {t("Sign in to manage your orders, saved addresses and account.")}
             </Typography>
+            <Button
+              variant="contained"
+              onClick={() => {
+                onClose?.();
+                onSignInClick?.();
+              }}
+              sx={{ minHeight: 44, alignSelf: "flex-start", boxShadow: "none" }}
+            >
+              {t("Login/Signup")}
+            </Button>
           </Stack>
-          <CustomButtonPrimary
-            variant="contained"
-            onClick={() => {
-              onClose?.();
-              onSignInClick?.();
-            }}
-            sx={{
-              height: "40px",
-              px: "16px",
-              borderRadius: "12px",
-              textTransform: "capitalize",
-              fontSize: "16px",
-              fontWeight: 700,
-              letterSpacing: "-0.48px",
-              boxShadow: "none",
-              "&:hover": { boxShadow: "none" },
-            }}
-          >
-            {t("Login/Signup")}
-          </CustomButtonPrimary>
-        </Box>
-
-        {/* Menu panel */}
+        )}
         <AccountMenuPanel
           bg="gray"
           token={token}
@@ -323,9 +79,30 @@ const ProfileDrawer = ({ open, onClose, onSignInClick }) => {
           cartListRefetch={cartListRefetch}
           hideLoginButton
         />
+        <Box
+          component="nav"
+          aria-label={t("Help and marketplace links")}
+          sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}
+        >
+          {[
+            { label: "Home", href: "/" },
+            { label: "Track Order", href: "/track-order" },
+            { label: "Getting started", href: "/welcome" },
+            { label: "Help & Support", href: "/help-and-support" },
+          ].map((item) => (
+            <Button
+              key={item.href}
+              component={Link}
+              href={item.href}
+              onClick={onClose}
+              variant="outlined"
+              sx={{ minHeight: 44, fontSize: 14 }}
+            >
+              {t(item.label)}
+            </Button>
+          ))}
+        </Box>
       </Box>
     </Drawer>
   );
-};
-
-export default ProfileDrawer;
+}

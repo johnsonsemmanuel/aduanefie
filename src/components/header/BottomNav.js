@@ -44,11 +44,7 @@ const BottomNav = () => {
       return router.pathname === "/home/wishlist";
     }
     if (item.openProfile) {
-      const page = router.query?.page;
-      return (
-        router.pathname === "/profile" &&
-        (!page || page === "profile-settings" || page === "addresses")
-      );
+      return router.pathname === "/profile";
     }
     if (!item.path) return false;
     const [pathname, search] = item.path.split("?");

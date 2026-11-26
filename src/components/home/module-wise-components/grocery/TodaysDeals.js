@@ -21,7 +21,8 @@ import useGetPopularItemsNearby from "api-manage/hooks/react-query/useGetPopular
 
 const Container = styled(Box)(({ theme }) => ({
   width: "100%",
-  backgroundColor: theme.palette.warning.lighter,
+  backgroundColor: theme.palette.background.paper,
+  border: `1px solid ${theme.palette.divider}`,
   borderRadius: "16px",
   paddingTop: "24px",
   paddingBottom: "24px",
@@ -121,25 +122,26 @@ const TodaysDeals = () => {
               ) : (
                 <Box>
                   <Typography
+                    component="h2"
                     sx={{
                       fontSize: { xs: "20px", sm: "24px" },
                       fontWeight: 700,
-                      color: "warning.secondary",
-                      lineHeight: 1.1,
-                      letterSpacing: "-1.2px",
+                      color: "text.primary",
+                      lineHeight: 1.3,
+                      letterSpacing: "-0.3px",
                     }}
                   >
-                    {t("Todays Deals")}
+                    {t("Popular produce")}
                   </Typography>
                   <Typography
                     sx={{
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "warning.secondary",
+                      color: "text.secondary",
                       lineHeight: 1.3,
                     }}
                   >
-                    {t("Grab The Offer Before End The Time.")}
+                    {t("Explore produce from participating farms and suppliers.")}
                   </Typography>
                 </Box>
               )

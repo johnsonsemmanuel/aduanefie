@@ -29,3 +29,10 @@ export const PRIMARY_NAV_ITEMS = [
   { key: "live", label: "Live", icon: "fi fi-rr-leaf", path: "/live" },
   { key: "profile", label: "Profile", icon: "fi fi-rr-user", openProfile: true },
 ];
+
+// Keep the previous catalogue hidden until URL and selected market agree.
+export const matchesMarketplaceModule = (identifier, module) => {
+  if (identifier == null || !module) return false;
+  return [module.id, module.slug, module.module_type]
+    .some(value => value != null && String(value) === String(identifier));
+};

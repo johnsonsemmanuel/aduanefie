@@ -1,3 +1,4 @@
+import { searchNeedsLocation } from "utils/searchFailure";
 import { useInfiniteQuery } from "react-query";
 import MainApi from "../../../MainApi";
 import { get_search_page_data } from "api-manage/ApiRoutes";
@@ -107,6 +108,7 @@ export default function useGetSearchPageData(
   handleSuccess,
   enabled = false,
   locationKey = "",
+  suppressLocationErrors = false,
 ) {
   const currentLocation =
     typeof window !== "undefined"
@@ -135,10 +137,10 @@ export default function useGetSearchPageData(
           : undefined;
       },
       getPreviousPageParam: (firstPage, allPages) => firstPage.prevCursor,
-      retry: 1,
+      retry: (failureCount, error) => !searchNeedsLocation(error) && failureCount < 1,
       enabled: enabled && !nearbyWithoutLocation,
       keepPreviousData: true,
-      onError: onSingleErrorResponse,
+      onError: error => { if (!suppressLocationErrors || !searchNeedsLocation(error)) onSingleErrorResponse(error); },
       onSuccess: handleSuccess,
     },
   );

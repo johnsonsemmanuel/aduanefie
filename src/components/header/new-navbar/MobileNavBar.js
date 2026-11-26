@@ -475,9 +475,18 @@ const MobileNavBar = ({ configData, location, setOpenSignIn }) => {
             >
               {/* Address column - title row + subtitle row */}
               <Box
+                component="button"
+                type="button"
+                aria-label={t("Choose delivery location")}
                 ref={addressAnchorRef}
                 onClick={() => setAddressPopoverOpen(true)}
                 sx={{
+                  border: 0,
+                  padding: 0,
+                  background: "transparent",
+                  font: "inherit",
+                  textAlign: "start",
+                  minHeight: 44,
                   flex: 1,
                   minWidth: 0,
                   cursor: "pointer",
@@ -508,13 +517,13 @@ const MobileNavBar = ({ configData, location, setOpenSignIn }) => {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    {t("Home")}
+                    {t("Delivery location")}
                   </Typography>
                 </Stack>
                 <Stack direction="row" alignItems="center" gap="4px">
                   <Typography
                     sx={{
-                      fontSize: "11px",
+                      fontSize: "12px",
                       fontWeight: 400,
                       color: isDark ? theme.palette.text.secondary : "#757575",
                       lineHeight: 1.15,
@@ -644,12 +653,19 @@ const MobileNavBar = ({ configData, location, setOpenSignIn }) => {
                 direction="row"
                 alignItems="center"
                 gap="8px"
+                component="button"
+                type="button"
+                aria-label={t("Search products and stores")}
                 onClick={() => setSearchOpen(true)}
                 sx={{
                   // Constant height: animating it would change the fixed
                   // bar's layout height and shift the page content - the
                   // collapse must stay transform-only.
-                  height: "36px",
+                  height: "44px",
+                  width: "100%",
+                  border: 0,
+                  font: "inherit",
+                  textAlign: "start",
                   px: "12px",
                   backgroundColor: theme.palette.background.secondary,
                   borderRadius: "9999px",

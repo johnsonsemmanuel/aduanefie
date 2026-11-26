@@ -1,4 +1,5 @@
 import React from "react";
+import { readCurrentLocation } from "helper-functions/validLocation";
 import { Box, Chip, Grid, Skeleton, Stack, Typography, useTheme } from "@mui/material";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ const PickedForYouSection = () => {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
+  const hasLocation = typeof window !== "undefined" && Boolean(readCurrentLocation(localStorage.getItem("currentLatLng")));
   const isLoggedIn = Boolean(getToken());
 
   const { data, isLoading } = useGetForYouItems({ limit: 8, offset: 1 });
@@ -47,7 +49,7 @@ const PickedForYouSection = () => {
                 color: "text.primary",
               }}
             >
-              {isPersonalized ? t("Picked For You") : t("Smart Picks Near You")}
+              {isPersonalized ? t("Picked For You") : t("Explore more produce")}
             </Typography>
             <Chip
               size="small"
@@ -64,7 +66,7 @@ const PickedForYouSection = () => {
           <Typography sx={{ fontSize: "13px", color: "text.secondary", mt: 0.25 }}>
             {isPersonalized
               ? t("Recommended from your interests, orders, and favourite farms.")
-              : t("Top produce, group buys, and fresh harvests in your area.")}
+              : t("Discover more listings from farms and suppliers.")}
           </Typography>
         </Box>
 
@@ -114,7 +116,7 @@ const PickedForYouSection = () => {
                       fontWeight: 600,
                     }}
                   >
-                    {t(item.recommendation_reason)}
+                    {t(!hasLocation && /near you/i.test(item.recommendation_reason) ? "Popular produce" : item.recommendation_reason)}
                   </Box>
                 )}
                 <NewProductCard item={item} />

@@ -16,8 +16,8 @@ const getData = async (key) => {
 
     const isService = moduleType === ModuleTypes.SERVICE;
     const url = isService
-      ? `${service_search_suggestion_api}?name=${key}&limit=10&offset=1`
-      : `${suggested_items_stores}?name=${key}`;
+      ? `${service_search_suggestion_api}?name=${encodeURIComponent(key)}&limit=10&offset=1`
+      : `${suggested_items_stores}?name=${encodeURIComponent(key)}`;
 
     const { data } = await MainApi.get(url, {
       headers: guestId ? { guestId: guestId } : {},

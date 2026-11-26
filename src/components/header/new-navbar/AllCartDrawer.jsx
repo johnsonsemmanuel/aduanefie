@@ -199,12 +199,14 @@ const AllCartDrawer = ({ open, onClose, cartData = [], refetch }) => {
       open={open}
       onClose={onClose}
       elevation={0}
-      disableScrollLock
       sx={{ zIndex: 1400 }}
       slotProps={{
-        backdrop: { sx: { backgroundColor: "transparent" } },
+        backdrop: { sx: { backgroundColor: "rgba(0,0,0,0.4)" } },
       }}
       PaperProps={{
+        role: "dialog",
+        "aria-modal": true,
+        "aria-labelledby": "cart-panel-title",
         sx: {
           width: 420,
           maxWidth: "100vw",
@@ -217,6 +219,7 @@ const AllCartDrawer = ({ open, onClose, cartData = [], refetch }) => {
         <Box
           onClick={onClose}
           sx={{
+            display: { xs: "none", md: "flex" },
             position: "fixed",
             right: 420,
             top: "50%",
@@ -226,7 +229,6 @@ const AllCartDrawer = ({ open, onClose, cartData = [], refetch }) => {
             py: "24px",
             borderRadius: "12px 0 0 12px",
             backgroundColor: theme.palette.background.paper,
-            display: "flex",
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
@@ -253,6 +255,8 @@ const AllCartDrawer = ({ open, onClose, cartData = [], refetch }) => {
         sx={{ px: "20px", py: "16px", flexShrink: 0 }}
       >
         <Typography
+          component="h2"
+          id="cart-panel-title"
           sx={{
             fontSize: "18px",
             fontWeight: 700,
@@ -261,7 +265,7 @@ const AllCartDrawer = ({ open, onClose, cartData = [], refetch }) => {
             lineHeight: 1.1,
           }}
         >
-          {t("All Cart")}
+          {t("Your cart")}
         </Typography>
 
         <Stack direction="row" alignItems="center" gap="8px">
@@ -286,9 +290,10 @@ const AllCartDrawer = ({ open, onClose, cartData = [], refetch }) => {
             </Button>
           )}
           <IconButton
+            aria-label={t("Close")}
             size="small"
             onClick={onClose}
-            sx={{ borderRadius: "8px" }}
+            sx={{ borderRadius: "8px", width: 44, height: 44 }}
           >
             <i
               className="fi fi-rr-cross-small"

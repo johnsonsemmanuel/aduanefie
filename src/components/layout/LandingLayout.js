@@ -1,5 +1,5 @@
 import { NoSsr, Stack, styled } from "@mui/material";
-import HeaderComponent from "../header";
+import WelcomeHeader from "components/landing-page/WelcomeHeader";
 import FooterComponent from "../footer";
 import PropTypes from "prop-types";
 import useGetLandingPage from "api-manage/hooks/react-query/useGetLandingPage";
@@ -20,10 +20,8 @@ export const LandingLayout = ({ children, configData, landingPageData }) => {
 
   return (
     <MainLayoutRoot justifyContent="space-between">
-      <header>
-        <HeaderComponent configData={configData} position="static" />
-      </header>
-      {children}
+      <WelcomeHeader configData={configData} />
+      <main id="main-content">{children}</main>
       <footer>
         <FooterComponent configData={configData} landingPageData={effectiveLandingData} />
       </footer>

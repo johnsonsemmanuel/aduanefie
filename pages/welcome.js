@@ -14,7 +14,7 @@ import { getApiContent } from "../src/api-manage/getApiContent";
 
 const Welcome = (props) => {
   const { configData, landingPageData } = props;
-  const { data } = useGetLandingPage();
+  const { data } = useGetLandingPage(landingPageData);
   const effectiveLandingData = data || landingPageData;
   const dispatch = useDispatch();
   // getServerSideProps already fetched /api/v1/config and handed it to us as
@@ -59,42 +59,27 @@ export const getServerSideProps = async (context) => {
   const { req, res } = context;
   const language = req.cookies.languageSetting;
 
-  const configRes = await fetch(
-    `${(process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "")}/api/v1/config`,
-    {
-      method: "GET",
-      headers: {
-        "X-software-id": 33571750,
-        "X-server": "server",
-        "X-localization": language,
-        origin: process.env.NEXT_CLIENT_HOST_URL,
-      },
-    },
+  // Both public payloads are independent; avoid an extra network waterfall.
+  const apiBase = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
+  const headers = {
+    "X-software-id": 33571750,
+    "X-server": "server",
+    "X-localization": language || "en",
+    origin: process.env.NEXT_CLIENT_HOST_URL,
+  };
+  const [configPayload, landingPayload] = await Promise.all(
+    ["config", "react-landing-page"].map(async endpoint => {
+      const response = await fetch(`${apiBase}/api/v1/${endpoint}`, { headers });
+      if (!response.ok) throw new Error(`Unable to load ${endpoint}: ${response.status}`);
+      return response.json();
+    }),
   );
-  const config = getApiContent(await configRes.json());
-
+  const config = getApiContent(configPayload);
+  const landingPageData = getApiContent(landingPayload) ?? null;
   if (checkMaintenanceMode(config)) {
-    return {
-      redirect: {
-        destination: "/maintainance",
-        permanent: false,
-      },
-    };
+    return { redirect: { destination: "/maintainance", permanent: false } };
   }
 
-  const landingPageRes = await fetch(
-    `${(process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "")}/api/v1/react-landing-page`,
-    {
-      method: "GET",
-      headers: {
-        "X-software-id": 33571750,
-        "X-server": "server",
-        "X-localization": language,
-        origin: process.env.NEXT_CLIENT_HOST_URL,
-      },
-    },
-  );
-  const landingPageData = getApiContent(await landingPageRes.json()) ?? null;
   // Set cache control headers for 1 hour (3600 seconds)
   res.setHeader(
     "Cache-Control",

@@ -94,14 +94,9 @@ const FULL_BLEED_MOBILE_ROUTES = new Set([
   "/service/all-providers",
 ]);
 
-// Constant per route/module - sized for the EXPANDED header. The scroll-away
-// collapse is a pure transform on the fixed AppBar (see NavBar.style.js) and
-// never changes layout, so the content offset must not react to it either.
-//
-// These values are intentionally NOT uniform: each module renders a different
-// set of header rows (address, module tabs, search bar, section chips), so the
-// offset has to match that module's real header height. Only the FULL_BLEED
-// routes share a single value because they render their own in-flow header.
+// Use the actual shared header height once it mounts. Route-specific values
+// are SSR fallbacks; larger touch targets and translated text must not obscure
+// the first catalogue row. Scroll collapse uses transforms, not layout height.
 const getMobileMarginTop = ({ pathname, currentModuleType }) => {
   if (FULL_BLEED_MOBILE_ROUTES.has(pathname)) return "0px";
   // BOGO list & details render only the compact address + cart header on
@@ -109,14 +104,14 @@ const getMobileMarginTop = ({ pathname, currentModuleType }) => {
   // smaller offset than the home header's default 7.6rem - otherwise a large
   // empty gap appears above the content.
   if (pathname === "/bogo-list" || pathname === "/bogo-list/[id]") {
-    return "3.25rem";
+    return "var(--marketplace-header-height, 3.25rem)";
   }
-  if (currentModuleType === ModuleTypes.RIDE) return "4.9rem";
+  if (currentModuleType === ModuleTypes.RIDE) return "var(--marketplace-header-height, 4.9rem)";
   if (currentModuleType === ModuleTypes.RENTAL) {
-    return pathname?.startsWith("/rental") ? "3rem" : "6.3rem";
+    return pathname?.startsWith("/rental") ? "var(--marketplace-header-height, 3rem)" : "var(--marketplace-header-height, 6.3rem)";
   }
-  if (currentModuleType === ModuleTypes.PARCEL) return "5.4rem";
-  return "8.75rem";
+  if (currentModuleType === ModuleTypes.PARCEL) return "var(--marketplace-header-height, 5.4rem)";
+  return "var(--marketplace-header-height, 8.75rem)";
 };
 
 // Info/legal routes where the full footer is appropriate even on mobile.

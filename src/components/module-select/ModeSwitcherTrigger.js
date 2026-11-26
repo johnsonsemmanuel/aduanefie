@@ -77,9 +77,13 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
         <Stack
           direction="row"
           alignItems="center"
+          component="button"
+          type="button"
+          aria-label={t("Switch marketplace")}
           onClick={() => setOpen(true)}
           spacing={0.75}
           sx={{
+            border: 0, background: "transparent", font: "inherit", minHeight: 44, textAlign: "start",
             ml: "16px",
             pl: "16px",
             borderLeft: `1px solid ${theme.palette.divider}`,
@@ -115,8 +119,12 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
           direction="row"
           alignItems="center"
           gap="4px"
+          component="button"
+          type="button"
+          aria-label={t("Switch marketplace")}
           onClick={() => setOpen(true)}
           sx={{
+            border: 0, background: "transparent", font: "inherit", minHeight: 44, textAlign: "start",
             flexShrink: 0,
             maxWidth: "150px",
             px: "8px",
@@ -144,8 +152,12 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
   return (
     <>
       <Box
+        component="button"
+        type="button"
+        aria-label={t("Switch marketplace")}
         onClick={() => setOpen(true)}
         sx={{
+          border: 0, background: "transparent", font: "inherit", minHeight: 44, textAlign: "start",
           flexShrink: 0,
           maxWidth: { xs: "120px", sm: "155px" },
           minWidth: 0,

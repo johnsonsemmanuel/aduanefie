@@ -71,7 +71,7 @@ const MobileSearchOverlay = ({ open, onClose }) => {
         >
           <IconButton
             onClick={onClose}
-            sx={{ p: "2px", color: textColor, flexShrink: 0 }}
+            sx={{ width: 44, height: 44, color: textColor, flexShrink: 0 }}
             aria-label={t("Close")}
           >
             <i
@@ -113,7 +113,7 @@ const MobileSearchOverlay = ({ open, onClose }) => {
           </Box>
 
           <IconButton
-            sx={{ p: "2px", color: textColor, flexShrink: 0 }}
+            sx={{ width: 44, height: 44, color: textColor, flexShrink: 0 }}
             aria-label={t("Submit search")}
             onClick={() => {
               const input = containerRef.current?.querySelector("input");

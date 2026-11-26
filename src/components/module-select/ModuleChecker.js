@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/router";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setSelectedModule } from "redux/slices/utils";
 import useGetModule from "api-manage/hooks/react-query/useGetModule";
 import toast from "react-hot-toast";
@@ -28,6 +28,7 @@ const storedModuleMatchesUrl = (identifier, storedModule) => {
 const ModuleChecker = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const selectedModule = useSelector(state => state.utilsData.selectedModule);
   const { data, refetch } = useGetModule();
   
 // useEffect(() => {
@@ -82,7 +83,7 @@ const ModuleChecker = () => {
     const storedModule = safeJsonParse(localStorage.getItem("module"));
     const alreadyMatches = storedModuleMatchesUrl(moduleIdFromUrl, storedModule);
 
-    if (data && moduleIdFromUrl && !alreadyMatches) {
+    if (data && moduleIdFromUrl && (!alreadyMatches || !storedModuleMatchesUrl(moduleIdFromUrl, selectedModule))) {
       const moduleIdStr = String(moduleIdFromUrl);
       const selectedModule = data.find(
         (item) =>
@@ -104,7 +105,7 @@ const ModuleChecker = () => {
         );
       }
     }
-  }, [data, router.query.module, router.query.module_id, dispatch]);
+  }, [data, router.query.module, router.query.module_id, dispatch, selectedModule]);
 
   return null;
 };

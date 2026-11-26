@@ -11,13 +11,13 @@ const MARKETS = [
 export default function MarketEntryActions() {
   const { t } = useTranslation();
   return (
-    <Box component="section" aria-label={t("Choose your market")} sx={{ py: 3 }}>
+    <Box component="section" aria-label={t("Choose your market")} sx={{ py: { xs: 3, md: 4 } }}>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
         {MARKETS.map(market => (
-          <Stack key={market.href} spacing={2} sx={{ p: 3, border: "1px solid", borderColor: "divider", borderRadius: 2, bgcolor: "background.paper" }}>
-            <Typography component="h2" variant="h6">{t(market.title)}</Typography>
-            <Typography color="text.secondary" sx={{ flex: 1, lineHeight: 1.6 }}>{t(market.description)}</Typography>
-            <Button component={Link} href={market.href} variant="outlined">{t(market.action)}</Button>
+          <Stack key={market.href} spacing={1.5} sx={{ p: { xs: 2.5, md: 3 }, border: "1px solid", borderColor: "divider", borderRadius: 2, bgcolor: "background.paper" }}>
+            <Typography component="h2" variant="h6" sx={{ fontWeight: 700, lineHeight: 1.3 }}>{t(market.title)}</Typography>
+            <Typography color="text.secondary" sx={{ flex: 1, fontSize: 15, lineHeight: 1.6 }}>{t(market.description)}</Typography>
+            <Button component={Link} href={market.href} variant={market.href === "/trade" ? "outlined" : "contained"} sx={{ minHeight: 44, boxShadow: "none" }}>{t(market.action)}</Button>
           </Stack>
         ))}
       </Box>
