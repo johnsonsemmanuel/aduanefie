@@ -125,7 +125,7 @@ const BottomNav = () => {
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(item);
-            const color = active ? theme.palette.primary.main : "#757575";
+            const color = active ? theme.palette.text.primary : "#757575";
 
             return (
               <Stack

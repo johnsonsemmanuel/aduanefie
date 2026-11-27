@@ -495,7 +495,7 @@ const NewNavBar = ({ configData }) => {
                       fontSize: "16px",
                       display: "flex",
                       lineHeight: 1,
-                      color: "#fff",
+                      color: theme.palette.primary.contrastText,
                     }}
                   />
                 </Box>
@@ -506,7 +506,7 @@ const NewNavBar = ({ configData }) => {
               sx={{
                 fontSize: "15px",
                 fontWeight: 700,
-                color: "#fff",
+                color: "primary.contrastText",
                 lineHeight: 1.1,
                 letterSpacing: "-0.4px",
                 whiteSpace: "nowrap",
@@ -558,7 +558,7 @@ const NewNavBar = ({ configData }) => {
                   fontSize: "16px",
                   display: "flex",
                   lineHeight: 1,
-                  color: "#fff",
+                  color: theme.palette.primary.contrastText,
                 }}
               />
             </Box>
@@ -566,7 +566,7 @@ const NewNavBar = ({ configData }) => {
               sx={{
                 fontSize: "16px",
                 fontWeight: 700,
-                color: "#fff",
+                color: "primary.contrastText",
                 lineHeight: 1.1,
                 letterSpacing: "-0.48px",
                 textTransform: "capitalize",

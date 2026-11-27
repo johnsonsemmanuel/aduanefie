@@ -9,6 +9,7 @@ export const CustomIconButton = styled(IconButton)(({ theme }) => ({
 
 export const CustomButtonWarning = styled(Button)(({ theme }) => ({
   backgroundColor: theme.palette.error.main,
+  color: theme.palette.error.contrastText,
   "&:hover": {
     backgroundColor: theme.palette.error.dark,
   },
@@ -40,7 +41,7 @@ export const CustomButtonCancel = styled(Button)(({ theme, width }) => ({
 export const CustomButtonSuccess = styled(LoadingButton)(
   ({ theme, width }) => ({
     backgroundColor: theme.palette.primary.main,
-    color: theme.palette.neutral[100],
+    color: theme.palette.primary.contrastText,
     width: "100%",
     [theme.breakpoints.up("xs")]: {
       width: width ? width : "11.5rem",
@@ -50,13 +51,14 @@ export const CustomButtonSuccess = styled(LoadingButton)(
     },
     "&:hover": {
       backgroundColor: theme.palette.primary.dark,
+      color: "#FFFFFF",
     },
   })
 );
 
 export const CustomButtonGray = styled(Button)(({ theme }) => ({
   backgroundColor: theme.palette.neutral[300],
-  color: theme.palette.neutral[100],
+  color: theme.palette.text.primary,
   width: "100%",
   [theme.breakpoints.up("xs")]: {
     width: "11.5rem",
@@ -72,11 +74,12 @@ export const CustomButtonGray = styled(Button)(({ theme }) => ({
 export const CustomButtonPrimary = styled(Button)(
   ({ theme, fullwidth, height }) => ({
     backgroundColor: theme.palette.primary.main,
-    color: theme.palette.whiteContainer.main,
+    color: theme.palette.primary.contrastText,
     width: fullwidth && "100%",
     height: height ? height : "",
     "&:hover": {
       backgroundColor: theme.palette.primary.dark,
+      color: "#FFFFFF",
     },
     [theme.breakpoints.up("xs")]: {
       maxWidth: fullwidth === "true" ? "100%" : "131px",
@@ -103,6 +106,7 @@ export const DeliveryOptionButton = styled(CustomButtonPrimary)(
     padding: "7px 16px",
     "&:hover": {
       backgroundColor: theme.palette.primary.dark,
+      color: "#FFFFFF",
       ".text": {
         color: theme.palette.whiteContainer.main,
       },

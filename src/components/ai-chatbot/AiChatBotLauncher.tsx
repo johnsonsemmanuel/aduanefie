@@ -79,6 +79,7 @@ const AiChatBotLauncher = ({
                 )}`,
                 "&:hover": {
                   backgroundColor: theme.palette.primary.dark,
+                  "& svg": { color: "#FFFFFF" },
                   boxShadow: `0 12px 28px ${alpha(
                     theme.palette.primary.main,
                     0.55,
@@ -87,11 +88,11 @@ const AiChatBotLauncher = ({
               }}
             >
               <Zoom in={!open} unmountOnExit>
-                <SmartToyOutlinedIcon sx={{ fontSize: 26, color: "#fff" }} />
+                <SmartToyOutlinedIcon sx={{ fontSize: 26, color: "primary.contrastText" }} />
               </Zoom>
               <Zoom in={open} unmountOnExit>
                 <CloseIcon
-                  sx={{ fontSize: 26, color: "#fff", position: "absolute" }}
+                  sx={{ fontSize: 26, color: "primary.contrastText", position: "absolute" }}
                 />
               </Zoom>
             </Fab>

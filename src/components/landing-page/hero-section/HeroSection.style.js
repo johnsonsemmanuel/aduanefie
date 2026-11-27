@@ -74,7 +74,7 @@ export const SearchLocationTextField = styled(TextField)(
 );
 export const StyledButton = styled(CustomButtonPrimary)(
   ({ theme, radiuschange, language_direction }) => ({
-    color: theme.palette.whiteContainer.main,
+    color: theme.palette.primary.contrastText,
     width: "500px",
     padding: "9px 7px 10.5px 7px",
     // paddingTop: "10px",

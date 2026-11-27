@@ -51,3 +51,19 @@ Reference checks: [W3C modal dialog guidance](https://www.w3.org/WAI/ARIA/apg/pa
 - Initial-JS report: welcome 733 kB, Shop approximately 1.18 MB; shared JS 630 kB. These remain substantial and require a dedicated performance pass.
 
 Evidence is stored in the workspace under `docs/ux-audit-evidence/home-review/`: welcome before/after, mobile/desktop Shop, compact cookie panel, guest Profile, market switcher, empty cart, actual search failure and recovered search. Real-device keyboard/gesture behaviour and authenticated/populated cart journeys remain outside this review.
+
+
+## Brand and location correction — 27 November 2026
+
+The user confirmed the original olive green `#8B9F69` as the brand reference. The development theme now restores the original olive/cream/brown palette, with darker readable supporting text and dark brown text on olive buttons. Hover states retain readable text on the existing brown hover surface. The previous darker primary `#2E6545` is superseded in this development revision.
+
+The welcome location search is visible directly below the introduction, before the market choices. Returning visitors still see the search form and their saved address, rather than having it replaced by module cards. Browser geolocation is requested only after the visitor selects the current-location control.
+
+The font family is unchanged: DM Sans, with the existing Rubik/system fallbacks. Welcome font sizes, line heights and spacing were adjusted in the first review; those differences explain the changed appearance. This correction does not introduce another font.
+
+Earlier notes about a collapsed location disclosure and its deferred first-view loading describe the first draft. The visible location form now takes priority; those earlier loading/visibility checks are historical, not the current arrangement.
+
+
+Correction verification: final production build exit 0 and 14 regression checks pass. Browser checks at 320px, 390px and 1440px confirm the location input is visible without opening a disclosure and no horizontal page overflow. Both the welcome shopping action and Live farming action render `rgb(139, 159, 105)` (`#8B9F69`). The current dark-mode preview retains its existing mode and uses readable dark button text; the light-mode palette uses `#2B1F16` text on olive, approximately 5.54:1 contrast. Computed welcome font family is `"DM Sans", Rubik, "sans-serif"`; DM Sans is loaded. No geolocation permission was granted during verification.
+
+Correction evidence: `olive-location-mobile.jpg`, `olive-location-desktop.jpg`, `olive-live-mobile.jpg` in the workspace evidence folder. Refresh the local preview to replace previously loaded theme assets.

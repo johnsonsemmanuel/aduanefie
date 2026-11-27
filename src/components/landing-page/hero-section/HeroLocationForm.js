@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   alpha,
   Chip,
@@ -63,6 +63,19 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const [openModuleSelection, setOpenModuleSelection] = useState(false);
   const [pickLocation, setPickLocation] = useState(false);
   const [isSelectedByGps, setIsSelectedByGps] = useState(false);
+  const gpsRequested = useRef(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const handleGpsSuccess = useCallback(({ coords }) => {
+    if (!gpsRequested.current) return;
+    gpsRequested.current = false;
+    setGpsLoading(false);
+    setLocation({ lat: coords.latitude, lng: coords.longitude });
+    setOpenLocation(false);
+    setShowCurrentLocation(true);
+    setGeoLocationEnable(true);
+    setZoneIdEnabled(true);
+    setIsSelectedByGps(true);
+  }, []);
   const dispatch = useDispatch();
   const divId = useId();
   const handleClose = () => {
@@ -71,16 +84,24 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const handleOpen = () => setOpen(true);
 
   //****getting current location/***/
-  const { coords, isGeolocationAvailable, isGeolocationEnabled, getPosition } =
-    useGeolocated({
-      positionOptions: {
-        enableHighAccuracy: false,
-      },
-      userDecisionTimeout: 5000,
-      isGeolocationEnabled: true,
-    });
+  const {
+    positionError,
+    isGeolocationAvailable,
+    isGeolocationEnabled,
+    getPosition,
+  } = useGeolocated({
+    positionOptions: {
+      enableHighAccuracy: false,
+    },
+    userDecisionTimeout: 5000,
+    suppressLocationOnMount: true,
+    onSuccess: handleGpsSuccess,
+    onError: () => setGpsLoading(false),
+  });
 
   const handleCloseLocation = () => {
+    gpsRequested.current = false;
+    setGpsLoading(false);
     setOpenLocation(false);
     setShowCurrentLocation(false);
     setGeoLocationEnable(false);
@@ -106,16 +127,10 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   };
   const handleAgreeLocation = (e) => {
     e.stopPropagation();
-    if (coords) {
-      setLocation({ lat: coords?.latitude, lng: coords?.longitude });
-      setOpenLocation(false);
-      setShowCurrentLocation(true);
-      setGeoLocationEnable(true);
-      setZoneIdEnabled(true);
-      setIsSelectedByGps(true);
-    } else {
-      setOpenLocation(true);
-    }
+    gpsRequested.current = true;
+    setGpsLoading(true);
+    setOpenLocation(true);
+    getPosition();
   };
 
   const HandleChangeForSearch = (event) => {
@@ -212,7 +227,11 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const onSuccessHandler = (response) => {
     dispatch(setWishList(response));
   };
-  const { refetch: wishlistRefetch } = useWishListGet({}, false, onSuccessHandler);
+  const { refetch: wishlistRefetch } = useWishListGet(
+    {},
+    false,
+    onSuccessHandler
+  );
   const setLocationEnable = async () => {
     setGeoLocationEnable(true);
     setZoneIdEnabled(true);
@@ -230,7 +249,9 @@ const HeroLocationForm = ({ onLocationSaved }) => {
       }
       localStorage.setItem("location", currentLocation);
       localStorage.setItem("currentLatLng", JSON.stringify(location));
-      document.cookie = `aduanefie_location_set=1; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+      document.cookie = `aduanefie_location_set=1; path=/; max-age=${
+        60 * 60 * 24 * 365
+      }; SameSite=Lax`;
       //handleModalClose();
 
       toast.success(t("New location has been set."));
@@ -289,7 +310,7 @@ const HeroLocationForm = ({ onLocationSaved }) => {
           alignItems="center"
           sx={{ position: "relative", zIndex: 999 }}
         >
-          <Grid container >
+          <Grid container>
             <Grid item xs={9} sm={9.9}>
               <HeroFormInputWrapper>
                 <CustomMapSearch
@@ -312,7 +333,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                 <HeroFormItem ref={excludedDivRef}>
                   <Box
                     sx={{
-                      
                       // width: "100%",
                       alignItems: "center",
                       justifyContent: "center",
@@ -324,7 +344,7 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                       position: "relative",
                       top: {
                         xs: "6px",
-                        md: lanDirection === "rtl" ? "9px" : "2px"
+                        md: lanDirection === "rtl" ? "9px" : "2px",
                       },
                       cursor: "pointer",
                       boxShadow:
@@ -341,7 +361,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                       direction="row"
                       gap="10px"
                       sx={{
-
                         color: !pickLocation && "primary.main",
                         "&:hover": {
                           color: "primary.main",
@@ -349,7 +368,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                       }}
                     >
                       {!isSelectedByGps && (
-
                         <GpsFixedIcon
                           id="gps-locate-icon"
                           onClick={handleAgreeLocation}
@@ -357,15 +375,12 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                             fontSize: { xs: "20px", sm: "24px" },
                             display: "flex",
                             alignItems: "center",
-                            justifyContent: "center"
+                            justifyContent: "center",
                           }}
                         />
-
                       )}
-
                     </CustomStackFullWidth>
                   </Box>
-
                 </HeroFormItem>
               </HeroFormInputWrapper>
             </Grid>
@@ -404,7 +419,11 @@ const HeroLocationForm = ({ onLocationSaved }) => {
           gap={0.75}
           sx={{ mt: 1.5 }}
         >
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ fontWeight: 600 }}
+          >
             {t("Quick select:")}
           </Typography>
           {[
@@ -426,8 +445,13 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                 setGeoLocationEnable(true);
                 setZoneIdEnabled(true);
                 localStorage.setItem("location", `${hub.label}, Ghana`);
-                localStorage.setItem("currentLatLng", JSON.stringify(coordsObj));
-                document.cookie = `aduanefie_location_set=1; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+                localStorage.setItem(
+                  "currentLatLng",
+                  JSON.stringify(coordsObj)
+                );
+                document.cookie = `aduanefie_location_set=1; path=/; max-age=${
+                  60 * 60 * 24 * 365
+                }; SameSite=Lax`;
                 onLocationSaved?.(`${hub.label}, Ghana`);
                 setOpenModuleSelection(true);
               }}
@@ -450,6 +474,9 @@ const HeroLocationForm = ({ onLocationSaved }) => {
             handleCloseLocation={handleCloseLocation}
             openLocation={openLocation}
             isGeolocationEnabled={isGeolocationEnabled}
+            isGeolocationAvailable={isGeolocationAvailable}
+            positionError={positionError}
+            isLoadingCurrentLocation={gpsLoading}
           />
         )}
       </CustomStackFullWidth>

@@ -38,6 +38,17 @@ export const baseThemeOptions = {
           textTransform: "none",
           minHeight: 44,
         },
+        containedPrimary: ({ theme }) => ({
+          color: theme.palette.primary.contrastText,
+          "&:not(.Mui-disabled):hover": { color: "#FFFFFF" },
+        }),
+        outlinedPrimary: ({ theme }) => ({
+          color: theme.palette.mode === "light" ? theme.palette.primary.deep : theme.palette.primary.main,
+          borderColor: theme.palette.mode === "light" ? theme.palette.primary.deep : theme.palette.primary.main,
+        }),
+        textPrimary: ({ theme }) => ({
+          color: theme.palette.mode === "light" ? theme.palette.primary.deep : theme.palette.primary.main,
+        }),
         sizeSmall: {
           padding: "6px 16px",
         },
@@ -148,7 +159,7 @@ export const baseThemeOptions = {
           pointerEvents: "none",
         },
         "#nprogress .bar": {
-          backgroundColor: "#2E6545",
+          backgroundColor: "#8B9F69",
           height: 3,
           left: 0,
           position: "fixed",

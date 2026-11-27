@@ -64,8 +64,10 @@ test('primary button colors meet WCAG normal-text contrast', () => {
       .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
     return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
   };
-  const ratio = (1.05) / (luminance(palette.primary.main) + 0.05);
-  assert.ok(ratio >= 4.5, `white button text contrast was ${ratio}`);
+  assert.equal(palette.primary.main, '#8B9F69');
+  const pair = [luminance(palette.primary.main), luminance(palette.primary.contrastText)].sort((a,b) => a-b);
+  const ratio = (pair[1] + 0.05) / (pair[0] + 0.05);
+  assert.ok(ratio >= 4.5, `primary button text contrast was ${ratio}`);
 });
 
 

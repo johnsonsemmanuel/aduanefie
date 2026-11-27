@@ -1,17 +1,20 @@
 import { Box, Typography, useTheme } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CustomContainer from "components/container";
 import DollarSignHighlighter from "components/DollarSignHighlighter";
 import MarketEntryActions from "../MarketEntryActions";
 import dynamic from "next/dynamic";
 
-const HeroTitleSection = dynamic(() => import("./HeroTitleSection"));
+const HeroLocationForm = dynamic(() => import("./HeroLocationForm"));
 
 export default function HeroSection({ landingPageDataheroSection: content }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [locationOpen, setLocationOpen] = useState(false);
+  const [currentAddress, setCurrentAddress] = useState("");
+  useEffect(() => {
+    setCurrentAddress(localStorage.getItem("location") || "");
+  }, []);
   const title =
     content?.header_title && content.header_title !== "$Your e-Commerce!$"
       ? content.header_title
@@ -30,7 +33,7 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
       >
         <Typography
           component="p"
-          sx={{ color: "primary.main", fontWeight: 700, fontSize: 14, mb: 1.5 }}
+          sx={{ color: "text.primary", fontWeight: 700, fontSize: 14, mb: 1.5 }}
         >
           {t("Aduanefie agricultural marketplace")}
         </Typography>
@@ -60,48 +63,40 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
           {description}
         </Typography>
       </Box>
-      <MarketEntryActions />
       <Box
-        component="details"
-        onToggle={(event) => setLocationOpen(event.currentTarget.open)}
+        component="section"
+        aria-labelledby="welcome-location-title"
         sx={{
-          mb: 4,
+          mt: 2,
+          mb: 1,
           p: { xs: 2, md: 3 },
+          maxWidth: 760,
           border: "1px solid",
           borderColor: "divider",
           borderRadius: 2,
           bgcolor: "background.paper",
-          "& summary": {
-            cursor: "pointer",
-            fontWeight: 600,
-            minHeight: 44,
-            display: "list-item",
-            alignContent: "center",
-            color: "text.primary",
-          },
-          "& summary:focus-visible": {
-            outline: "2px solid",
-            outlineColor: "primary.main",
-            outlineOffset: 4,
-          },
         }}
       >
-        <Box component="summary">{t("Check delivery availability")}</Box>
         <Typography
-          sx={{
-            mt: 1,
-            mb: 2,
-            fontSize: 15,
-            lineHeight: 1.6,
-            color: "text.secondary",
-          }}
+          component="h2"
+          id="welcome-location-title"
+          sx={{ fontSize: 18, fontWeight: 700, mb: 0.75 }}
         >
-          {t(
-            "You can browse first. Choose your delivery location when you need to check nearby markets."
-          )}
+          {t("Choose your location")}
         </Typography>
-        {locationOpen && <HeroTitleSection landingPageData={content} />}
+        <Typography
+          sx={{ fontSize: 14, lineHeight: 1.5, color: "text.secondary", mb: 1 }}
+        >
+          {t("Check nearby markets and delivery availability.")}
+        </Typography>
+        {currentAddress && (
+          <Typography sx={{ fontSize: 14, color: "text.primary", mb: 1 }}>
+            {t("Current location")}: {currentAddress}
+          </Typography>
+        )}
+        <HeroLocationForm onLocationSaved={setCurrentAddress} />
       </Box>
+      <MarketEntryActions />
     </CustomContainer>
   );
 }
