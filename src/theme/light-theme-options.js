@@ -35,26 +35,26 @@ const background = {
 const divider = "#DCE4DD";
 
 const primary = {
-  main: "#2E6545",
+  main: "#8B9F69",
   deep: "#253D30",
   light: "#E9F1EA",
   dark: "#4F3E2C",
   semiLight: "#E9F1EA",
   contrastText: "#FFFFFF",
-  customType1: "#2E6545",
+  customType1: "#8B9F69",
   customType2: "#A3B585",
   customType3: "#C9D1B6",
   overLay: "#000000",
-  lite: "rgba(46, 101, 69, 0.08)",
-  icon: "#2E6545",
+  lite: "rgba(139, 159, 105, 0.08)",
+  icon: "#8B9F69",
 };
 const moduleTheme = {
-  pharmacy: "#2E6545",
-  ecommerce: "#2E6545",
-  food: "#2E6545",
-  parcel: "#2E6545",
+  pharmacy: "#8B9F69",
+  ecommerce: "#8B9F69",
+  food: "#8B9F69",
+  parcel: "#8B9F69",
   service: "#253D30",
-  grocery: "#2E6545",
+  grocery: "#8B9F69",
 };
 const horizontalCardBG = "#E9F1EA";
 
@@ -121,7 +121,7 @@ const text = {
 
 const footer = {
   inputButton: "#E9F1EA",
-  inputButtonHover: "#2E6545",
+  inputButtonHover: "#8B9F69",
   bottom: "rgba(103, 81, 58, 0.3)",
   foodBottom: "#686B78",
   appDownloadButtonBg: "#1A1A1A",
