@@ -19,6 +19,7 @@ import NewStoreCard from "components/cards/newCard/NewStoreCard";
 import SearchResultStoreCard from "components/cards/newCard/SearchResultStoreCard";
 import ProductCardSimmer from "components/Shimmer/ProductCardSimmer";
 import NewStoreCardSkeleton from "components/Shimmer/NewStoreCardSkeleton";
+import ModuleSectionTitle from "components/common/ModuleSectionTitle";
 import SliderSectionHeader from "components/common/SliderSectionHeader";
 import CustomPageBreadCrumb from "components/common/CustomPageBreadCrumb";
 import { CustomBoxFullWidth } from "styled-components/CustomStyles.style";
@@ -109,20 +110,6 @@ const FilterPill = ({ label, active, onClick }) => (
 );
 
 // ─── Section title ─────────────────────────────────────────────────────────
-const SectionTitle = ({ children }) => (
-  <Typography
-    sx={{
-      fontSize: { xs: "18px", md: "24px" },
-      fontWeight: 700,
-      color: "neutral.1050",
-      letterSpacing: "-1.2px",
-      lineHeight: 1.1,
-    }}
-  >
-    {children}
-  </Typography>
-);
-
 // ─── All-tab view (sliders only) ───────────────────────────────────────────
 const AllResult = ({
   items,
@@ -202,7 +189,7 @@ const AllResult = ({
             currentSlide={itemsCurrentSlide}
             totalSlides={items.length}
             slidesToShow={5}
-            heading={<SectionTitle>{itemsLabel}</SectionTitle>}
+            heading={<ModuleSectionTitle>{itemsLabel}</ModuleSectionTitle>}
           />
           <SliderWrapper>
             {itemsLoading ? (
@@ -248,7 +235,7 @@ const AllResult = ({
             currentSlide={storesCurrentSlide}
             totalSlides={stores.length}
             slidesToShow={2.8}
-            heading={<SectionTitle>{storesLabel}</SectionTitle>}
+            heading={<ModuleSectionTitle>{storesLabel}</ModuleSectionTitle>}
           />
           <SliderWrapper>
             {storesLoading ? (
@@ -310,7 +297,7 @@ const ItemsResult = ({
       spacing={2}
       sx={{ pl: { xs: "20px", md: 0 }, pr: { xs: "20px", md: 0 } }}
     >
-      <SectionTitle>{itemsLabel}</SectionTitle>
+      <ModuleSectionTitle>{itemsLabel}</ModuleSectionTitle>
       {!itemsLoading && items.length === 0 ? (
         <SearchEmptyState label="No results found" />
       ) : (
@@ -367,7 +354,7 @@ const StoresResult = ({
       spacing={2}
       sx={{ pl: { xs: "20px", md: 0 }, pr: { xs: "20px", md: 0 } }}
     >
-      <SectionTitle>{storesLabel}</SectionTitle>
+      <ModuleSectionTitle>{storesLabel}</ModuleSectionTitle>
       {!storesLoading && stores.length === 0 ? (
         <SearchEmptyState label="No results found" />
       ) : (

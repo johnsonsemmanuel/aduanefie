@@ -4,6 +4,7 @@ import NewProductCard from "components/cards/newCard/NewProductCard";
 import NewStoreCard from "components/cards/newCard/NewStoreCard";
 import ProductCardSimmer from "components/Shimmer/ProductCardSimmer";
 import NewStoreCardSkeleton from "components/Shimmer/NewStoreCardSkeleton";
+import ModuleSectionTitle from "components/common/ModuleSectionTitle";
 import { getCurrentModuleType } from "helper-functions/getCurrentModuleType";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -62,22 +63,6 @@ const Empty = ({ label }) => {
     </Typography>
   );
 };
-
-const SectionTitle = ({ children }) => (
-  <Typography
-    sx={{
-      fontSize: { xs: "18px", md: "22px" },
-      fontWeight: 700,
-      color: "neutral.1050",
-      letterSpacing: "-0.8px",
-      lineHeight: 1.1,
-      px: { xs: "16px", md: 0 },
-      pt: 1,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 /**
  * Renders API search results scoped to a specific section context.
@@ -148,7 +133,9 @@ const SectionSearchResults = ({ sectionId, q, appliedFilters }) => {
       {/* Items section */}
       {(itemFocus || hasItems) && (
         <Stack spacing={2}>
-          <SectionTitle>{itemsLabel}</SectionTitle>
+          <ModuleSectionTitle sx={{ px: { xs: "16px", md: 0 }, pt: 1 }}>
+            {itemsLabel}
+          </ModuleSectionTitle>
           {!itemsLoading && items.length === 0
             ? <Empty label={q} />
             : <ProductGrid items={items} isLoading={itemsLoading} />}
@@ -158,7 +145,9 @@ const SectionSearchResults = ({ sectionId, q, appliedFilters }) => {
       {/* Stores section */}
       {(!itemFocus || hasStores) && (
         <Stack spacing={2}>
-          <SectionTitle>{storesLabel}</SectionTitle>
+          <ModuleSectionTitle sx={{ px: { xs: "16px", md: 0 }, pt: 1 }}>
+            {storesLabel}
+          </ModuleSectionTitle>
           {!storesLoading && stores.length === 0
             ? <Empty label={q} />
             : <StoreGrid stores={stores} isLoading={storesLoading} />}

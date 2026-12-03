@@ -17,6 +17,7 @@ import SearchResultStoreCard from "components/cards/newCard/SearchResultStoreCar
 import ProductCardSimmer from "components/Shimmer/ProductCardSimmer";
 import NewStoreCardSkeleton from "components/Shimmer/NewStoreCardSkeleton";
 import CustomPageBreadCrumb from "components/common/CustomPageBreadCrumb";
+import ModuleSectionTitle from "components/common/ModuleSectionTitle";
 import SliderSectionHeader from "components/common/SliderSectionHeader";
 import FoodSearchFilterDrawer from "components/home/search/FoodSearchFilterDrawer";
 import ModuleSearchBanner from "components/home/module-wise-components/shared/ModuleSearchBanner";
@@ -137,20 +138,6 @@ const SliderWrapper = styled(CustomBoxFullWidth)(({ theme }) => ({
   },
 }));
 
-const SectionTitle = ({ children }) => (
-  <Typography
-    sx={{
-      fontSize: { xs: "18px", md: "24px" },
-      fontWeight: 700,
-      color: "neutral.1050",
-      letterSpacing: "-1.2px",
-      lineHeight: 1.1,
-    }}
-  >
-    {children}
-  </Typography>
-);
-
 // ── Items slider (All tab) ────────────────────────────────────────────────────
 const ItemsSlider = ({ items, isLoading, label, t }) => {
   const isSmall = useMediaQuery("(max-width:900px)");
@@ -180,7 +167,7 @@ const ItemsSlider = ({ items, isLoading, label, t }) => {
         currentSlide={current}
         totalSlides={items.length}
         slidesToShow={5}
-        heading={<SectionTitle>{label}</SectionTitle>}
+        heading={<ModuleSectionTitle>{label}</ModuleSectionTitle>}
       />
       <SliderWrapper>
         {isLoading ? (
@@ -235,7 +222,7 @@ const StoresSlider = ({ stores, isLoading, label, t }) => {
         currentSlide={current}
         totalSlides={stores.length}
         slidesToShow={2.8}
-        heading={<SectionTitle>{label}</SectionTitle>}
+        heading={<ModuleSectionTitle>{label}</ModuleSectionTitle>}
       />
       <SliderWrapper>
         {isLoading ? (
@@ -290,7 +277,7 @@ const ItemsGrid = ({
       spacing={2}
       sx={{ pl: { xs: "20px", md: 0 }, pr: { xs: "20px", md: 0 } }}
     >
-      <SectionTitle>{label}</SectionTitle>
+      <ModuleSectionTitle>{label}</ModuleSectionTitle>
       <Box sx={{ overflow: "hidden" }}>
         <Grid container spacing={{ xs: 2, sm: 3, md: 3 }}>
           {isLoading
@@ -347,7 +334,7 @@ const StoresGrid = ({
       spacing={2}
       sx={{ pl: { xs: "20px", md: 0 }, pr: { xs: "20px", md: 0 } }}
     >
-      <SectionTitle>{label}</SectionTitle>
+      <ModuleSectionTitle>{label}</ModuleSectionTitle>
       <Box sx={{ overflow: "hidden" }}>
         <Grid container spacing={3}>
           {isLoading

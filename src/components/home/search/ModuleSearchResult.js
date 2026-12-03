@@ -21,6 +21,7 @@ import { CustomBoxFullWidth } from "styled-components/CustomStyles.style";
 import { useTranslation } from "react-i18next";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
+import ModuleSectionTitle from "components/common/ModuleSectionTitle";
 import SliderSectionHeader from "components/common/SliderSectionHeader";
 import SearchResultStoreCard from "components/cards/newCard/SearchResultStoreCard";
 
@@ -118,20 +119,6 @@ const FilterPill = ({ label, active, onClick }) => (
 );
 
 // ─── Section title ─────────────────────────────────────────────────────────
-
-const SectionTitle = ({ children }) => (
-  <Typography
-    sx={{
-      fontSize: { xs: "18px", md: "24px" },
-      fontWeight: 700,
-      color: "neutral.1050",
-      letterSpacing: "-1.2px",
-      lineHeight: 1.1,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 // ─── Main ──────────────────────────────────────────────────────────────────
 
@@ -415,7 +402,7 @@ const AllResult = ({
             currentSlide={itemsCurrentSlide}
             totalSlides={items.length}
             slidesToShow={5}
-            heading={<SectionTitle>{itemsLabel}</SectionTitle>}
+            heading={<ModuleSectionTitle>{itemsLabel}</ModuleSectionTitle>}
           />
           <SliderWrapper>
             {itemsLoading ? (
@@ -467,7 +454,9 @@ const AllResult = ({
               currentSlide={dealsCurrentSlide}
               totalSlides={exclusiveStores.length}
               slidesToShow={3.2}
-              heading={<SectionTitle>{t("Exclusive Deals")}</SectionTitle>}
+              heading={
+                <ModuleSectionTitle>{t("Exclusive Deals")}</ModuleSectionTitle>
+              }
             />
             <Box
               sx={{
@@ -536,7 +525,7 @@ const AllResult = ({
             currentSlide={storesCurrentSlide}
             totalSlides={stores.length}
             slidesToShow={2.8}
-            heading={<SectionTitle>{storesLabel}</SectionTitle>}
+            heading={<ModuleSectionTitle>{storesLabel}</ModuleSectionTitle>}
           />
           <SliderWrapper>
             {storesLoading ? (
@@ -601,7 +590,7 @@ const StoresResult = ({
         pr: { xs: "20px", md: 0 },
       }}
     >
-      <SectionTitle>{storesLabel}</SectionTitle>
+      <ModuleSectionTitle>{storesLabel}</ModuleSectionTitle>
       <Box sx={{ overflow: "hidden" }}>
         <Grid container spacing={3}>
           {storesLoading
@@ -662,7 +651,7 @@ const FoodsResult = ({
         pr: { xs: "20px", md: 0 },
       }}
     >
-      <SectionTitle>{itemsLabel}</SectionTitle>
+      <ModuleSectionTitle>{itemsLabel}</ModuleSectionTitle>
       <Box sx={{ overflow: "hidden" }}>
         <Grid container spacing={{ xs: 2, sm: 3, md: 3 }}>
           {itemsLoading
