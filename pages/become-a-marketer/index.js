@@ -63,7 +63,7 @@ const BecomeAMarketerPage = ({ configData }) => {
   }, [dataConfig, dispatch]);
 
   const effectiveConfig = configData || dataConfig;
-  const countryOptions = getCountryOptions();
+  const countryOptions = getCountryOptions().filter((country) => country.value === "GH");
 
   const [submitting, setSubmitting] = useState(false);
   const [verifyingPayout, setVerifyingPayout] = useState(false);
@@ -75,7 +75,7 @@ const BecomeAMarketerPage = ({ configData }) => {
   });
   const [submittedMsg, setSubmittedMsg] = useState("");
   const [form, setForm] = useState({
-    country: normalizeCountry(effectiveConfig?.country) || "GH",
+    country: "GH",
     full_name: "",
     email: "",
     phone: "",
@@ -262,6 +262,7 @@ const BecomeAMarketerPage = ({ configData }) => {
                         fullWidth
                         size="small"
                         label="Country"
+                        helperText="Marketer applications currently support Ghana."
                         value={form.country}
                         onChange={(e) => handleCountryChange(e.target.value)}
                       >
