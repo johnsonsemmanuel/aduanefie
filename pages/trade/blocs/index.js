@@ -1,4 +1,5 @@
 import React from "react";
+import MarketNavigation from "components/common/MarketNavigation";
 import CssBaseline from "@mui/material/CssBaseline";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { useRouter } from "next/router";
@@ -42,6 +43,7 @@ const TradeBlocs = ({ configData, metaData }) => {
         <SimpleMobileHeader title="Trade Blocs" backHref="/trade" />
         <CustomContainer>
           <Box sx={{ py: { xs: "16px", md: "32px" } }}>
+            <MarketNavigation active="cross-border" />
             <Typography
               component="h1"
               sx={{

@@ -1,304 +1,80 @@
-import React from "react";
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import CssBaseline from "@mui/material/CssBaseline";
-import { Box, Button, Chip, Stack, Typography } from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Stack, Typography } from "@mui/material";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import MainLayout from "../../src/components/layout/MainLayout";
 import SimpleMobileHeader from "components/common/SimpleMobileHeader";
+import MarketNavigation from "components/common/MarketNavigation";
 import CustomContainer from "../../src/components/container";
 import SEO from "../../src/components/seo";
 import { processMetadata } from "utils/fetchPageMetaData";
 import { getCommonServerSideProps } from "utils/serverSidePropsHelper";
-import { getWholesaleMarketHref } from "components/trade/tradeData";
-import TradeRfqSection from "components/trade/TradeRfqSection";
-import { useTradeBlocs } from "api-manage/hooks/react-query/trade/useTradeData";
+const TradeRfqSection = dynamic(() => import("components/trade/TradeRfqSection"));
 import { isFeatureTransactionEnabled } from "utils/featureFlags";
 
 const TradeHub = ({ configData, metaData }) => {
   const { t } = useTranslation();
   const router = useRouter();
-  const { data: blocsData } = useTradeBlocs();
-  const liveBlocs = blocsData || [];
+  const [requestsOpen, setRequestsOpen] = useState(false);
+  // Preserve commodity deep links and the existing RFQ anchor.
+  const requested = Boolean(router.query.commodity || router.query.unit || router.asPath.includes("#rfq"));
+  const expanded = requestsOpen || requested;
   const rfqsEnabled = isFeatureTransactionEnabled(configData, "rfq_new_commitments");
   const metadata = processMetadata(metaData, {
-    title: `Trade - ${configData?.business_name}`,
-    description:
-      "Source African agricultural commodities in bulk and plan cross-border movement across regional trade blocs.",
+    title: `Cross Border - ${configData?.business_name}`,
+    description: "Explore African agricultural trade routes and sourcing requests.",
     image: configData?.logo_full_url,
   });
-
-  if (!configData) {
-    return <div>{t("Configuration data is not available")}</div>;
-  }
-
+  if (!configData) return <div>{t("Configuration data is not available")}</div>;
   return (
     <>
       <CssBaseline />
-      <SEO
-        title={metadata.title}
-        description={metadata.description}
-        image={metadata.image}
-        configData={configData}
-      />
+      <SEO title={metadata.title} description={metadata.description} image={metadata.image} configData={configData} />
       <MainLayout configData={configData}>
-        <SimpleMobileHeader title="Trade" />
+        <SimpleMobileHeader title="Cross Border" />
         <CustomContainer>
-          <Box sx={{ py: { xs: "16px", md: "32px" } }}>
-            {/* Hero */}
-            <Box
-              sx={{
-                position: "relative",
-                overflow: "hidden",
-                borderRadius: { xs: "20px", md: "28px" },
-                px: { xs: "20px", sm: "32px", md: "56px" },
-                py: { xs: "28px", sm: "40px", md: "56px" },
-                color: "#fff",
-                backgroundColor: (theme) => theme.palette.primary.deep,
-              }}
-            >
-              <Chip
-                label={t("B2B Trade")}
-                size="small"
-                sx={{
-                  mb: "14px",
-                  bgcolor: "rgba(255,255,255,0.18)",
-                  color: "#fff",
-                  fontWeight: 600,
-                }}
-              />
-              <Typography
-                component="h1"
-                sx={{
-                  fontSize: { xs: "26px", sm: "34px", md: "44px" },
-                  fontWeight: 700,
-                  lineHeight: 1.12,
-                  letterSpacing: "-1px",
-                  maxWidth: "720px",
-                }}
-              >
-                {t("African agricultural trade, in one place")}
-              </Typography>
-              <Typography
-                sx={{
-                  mt: "12px",
-                  fontSize: { xs: "14px", md: "16px" },
-                  lineHeight: 1.55,
-                  maxWidth: "640px",
-                  color: "rgba(255,255,255,0.9)",
-                }}
-              >
-                {t(
-                  "Browse domestic wholesale produce and explore agricultural trade information across Africa's regional trade blocs. Cross-border transactions depend on corridor availability and approval."
-                )}
-              </Typography>
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                gap="12px"
-                sx={{ mt: "24px", maxWidth: { xs: "100%", sm: "none" } }}
-              >
-                <Button
-                  variant="contained"
-                  onClick={() => router.push(getWholesaleMarketHref())}
-                  sx={{
-                    bgcolor: "#fff",
-                    color: "primary.deep",
-                    fontWeight: 700,
-                    px: "22px",
-                    "&:hover": { bgcolor: "rgba(255,255,255,0.9)" },
-                  }}
-                >
-                  {t("Shop Wholesale Market")}
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => router.push("/trade/blocs")}
-                  sx={{
-                    borderColor: "rgba(255,255,255,0.7)",
-                    color: "#fff",
-                    fontWeight: 600,
-                    px: "22px",
-                    "&:hover": {
-                      borderColor: "#fff",
-                      bgcolor: "rgba(255,255,255,0.1)",
-                    },
-                  }}
-                >
-                  {t("Explore Trade Blocs")}
-                </Button>
-              </Stack>
+          <Box sx={{ py: { xs: 2, md: 3 }, maxWidth: 1040, mx: "auto" }}>
+            <MarketNavigation active="cross-border" />
+            <Box component="header" sx={{ mb: 3 }}>
+              <Typography component="h1" sx={{ fontSize: { xs: 28, md: 36 }, fontWeight: 700, lineHeight: 1.2 }}>{t("Cross Border")}</Typography>
+              <Typography color="text.secondary" sx={{ mt: 1, maxWidth: 660 }}>{t("Explore trade routes and source agricultural produce across Africa.")}</Typography>
             </Box>
-
-            {/* Live now */}
-            <Box sx={{ mt: { xs: "28px", md: "48px" } }}>
-              <Typography
-                component="h2"
-                sx={{
-                  fontSize: { xs: "20px", md: "26px" },
-                  fontWeight: 700,
-                  letterSpacing: "-0.6px",
-                }}
-              >
-                {t("Markets & trade services")}
-              </Typography>
-              <Typography
-                sx={{ mt: "6px", fontSize: "14px", color: "text.secondary" }}
-              >
-                {t(
-                  rfqsEnabled
-                    ? "Submit a sourcing enquiry for review. Confirm supplier verification, delivery terms and available protections before committing."
-                    : "Domestic wholesale shopping is available. New cross-border RFQs and quote awards are paused while order and fulfilment integration is completed."
-                )}
-              </Typography>
-
-              <Box
-                sx={{
-                  mt: "18px",
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr",
-                    md: "repeat(2, minmax(0, 1fr))",
-                  },
-                  gap: "16px",
-                }}
-              >
-                <Box
-                  sx={{
-                    p: { xs: "20px", md: "26px" },
-                    borderRadius: "20px",
-                    border: "1px solid",
-                    borderColor: "divider",
-                    bgcolor: "background.paper",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                  }}
-                >
-                  <Typography sx={{ fontSize: "18px", fontWeight: 700 }}>
-                    {t("Wholesale Market")}
-                  </Typography>
-                  <Typography
-                    sx={{ fontSize: "14px", color: "text.secondary", flex: 1 }}
-                  >
-                    {t(
-                      "Browse fresh produce and agro-commodities listed by farms and suppliers, with delivery to your zone."
-                    )}
-                  </Typography>
-                  <Box>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={() => router.push(getWholesaleMarketHref())}
-                    >
-                      {t("Browse commodities")}
-                    </Button>
-                  </Box>
-                </Box>
-
-                <Box
-                  sx={{
-                    p: { xs: "20px", md: "26px" },
-                    borderRadius: "20px",
-                    border: "1px solid",
-                    borderColor: "divider",
-                    bgcolor: "background.paper",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                  }}
-                >
-                  <Typography sx={{ fontSize: "18px", fontWeight: 700 }}>
-                    {t("Trade blocs & corridors")}
-                  </Typography>
-                  <Typography
-                    sx={{ fontSize: "14px", color: "text.secondary", flex: 1 }}
-                  >
-                    {t(
-                      "Compare the main cross-border freight lanes connecting ECOWAS, SADC, EAC and COMESA markets."
-                    )}
-                  </Typography>
-                  <Box>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      onClick={() => router.push("/trade/blocs")}
-                    >
-                      {t("View blocs")}
-                    </Button>
-                  </Box>
-                </Box>
-              </Box>
-            </Box>
-
-            {/* Regional blocs at a glance */}
-            <Box sx={{ mt: { xs: "28px", md: "44px" } }}>
-              <Typography
-                component="h2"
-                sx={{
-                  fontSize: { xs: "20px", md: "26px" },
-                  fontWeight: 700,
-                  letterSpacing: "-0.6px",
-                }}
-              >
-                {t("Regional trade blocs")}
-              </Typography>
-              <Stack
-                direction="row"
-                flexWrap="wrap"
-                gap="10px"
-                sx={{ mt: "14px" }}
-              >
-                {liveBlocs.map((bloc) => (
-                  <Chip
-                    key={bloc.slug}
-                    label={bloc.shortName || bloc.slug?.toUpperCase() || bloc.name}
-                    onClick={() => router.push(`/trade/blocs/${bloc.slug}`)}
-                    sx={{ fontWeight: 600, px: "6px" }}
-                  />
-                ))}
-              </Stack>
-            </Box>
-
-            {/* Shared group buying - pool a bulk purchase across 5 buyers */}
-            <Box
-              sx={{
-                mt: "18px",
-                p: { xs: "16px", md: "20px" },
-                borderRadius: "12px",
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.paper",
-              }}
-            >
-              <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={2} alignItems={{ sm: "center" }}>
+            <Alert severity="info" sx={{ mb: 3 }}>
+              {t(rfqsEnabled ? "Confirm supplier, delivery and compliance terms before committing." : "New sourcing requests and quote awards are paused. Existing requests remain available to view.")}
+            </Alert>
+            <Box sx={{ p: { xs: 2, md: 3 }, border: "1px solid", borderColor: "divider", borderRadius: 2, bgcolor: "background.paper", mb: 2 }}>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="space-between" alignItems={{ sm: "center" }}>
                 <Box>
-                  <Typography sx={{ fontWeight: 700, fontSize: "16px" }}>
-                    {t("Shared group buying")}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                    {t("Can't cover the full bulk amount? Join five buyers splitting one pooled order. Each pays their own delivery.")}
-                  </Typography>
+                  <Typography component="h2" variant="h6">{t("Plan your trade route")}</Typography>
+                  <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>{t("Explore regional markets, freight lanes and delivery information.")}</Typography>
                 </Box>
-                <Button
-                  variant="contained"
-                  onClick={() => router.push("/group-buys")}
-                  sx={{ whiteSpace: "nowrap" }}
-                >
-                  {t("Browse groups")}
-                </Button>
+                <Button component={Link} href="/trade/blocs" variant="contained" sx={{ minHeight: 44, flexShrink: 0 }}>{t("Explore trade routes")}</Button>
               </Stack>
             </Box>
-
-            {/* Live Bulk RFQ & Supplier Quotes */}
-            <TradeRfqSection />
+            <Accordion expanded={expanded} onChange={(_, open) => { setRequestsOpen(open); if (!open && requested) router.replace("/trade", undefined, { shallow: true }); }} disableGutters elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "8px !important", "&:before": { display: "none" } }}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="sourcing-panel" id="sourcing-heading" sx={{ minHeight: 72, px: { xs: 2, md: 3 } }}>
+                <Box>
+                  <Typography component="h2" variant="h6">{t("Sourcing requests")}</Typography>
+                  <Typography color="text.secondary" variant="body2">{t(rfqsEnabled ? "Manage requests and supplier quotes." : "View request history and supplier quotes.")}</Typography>
+                </Box>
+              </AccordionSummary>
+              <AccordionDetails id="sourcing-panel" sx={{ px: { xs: 2, md: 3 } }}>
+                {expanded && <TradeRfqSection />}
+              </AccordionDetails>
+            </Accordion>
+            <Typography color="text.secondary" variant="body2" sx={{ mt: 3 }}>
+              {t("Buying within your country?")} {" "}
+              <Link href="/home?module=2">{t("Browse bulk produce")}</Link>
+            </Typography>
           </Box>
         </CustomContainer>
       </MainLayout>
     </>
   );
 };
-
 export default TradeHub;
-
-export const getServerSideProps = async (context) => {
-  return await getCommonServerSideProps(context, "trade_page");
-};
+export const getServerSideProps = async (context) => getCommonServerSideProps(context, "trade_page");

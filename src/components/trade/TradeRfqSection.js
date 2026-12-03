@@ -179,9 +179,9 @@ const TradeRfqSection = () => {
   };
 
   return (
-    <Box id="rfq" sx={{ mt: { xs: "28px", md: "44px" } }}>
+    <Box id="rfq" sx={{ mt: 1 }}>
       <Typography
-        component="h2"
+        component="h3"
         sx={{
           fontSize: { xs: "20px", md: "26px" },
           fontWeight: 700,
@@ -189,21 +189,15 @@ const TradeRfqSection = () => {
           mb: 1,
         }}
       >
-        {t("Cross-Border Request for Quotation (RFQ)")}
+        {t("Requests and quotes")}
       </Typography>
       <Typography sx={{ color: "text.secondary", fontSize: "14px", mb: 3 }}>
-        {t("Post bulk agro sourcing requirements across ECOWAS & AfCFTA corridors and receive competitive quotes from verified farms with phytosanitary and Trade Assurance options.")}
+        {t("Review sourcing requests and supplier terms. Verify documentation and available protections before committing.")}
       </Typography>
-      {!rfqCommitmentsEnabled && (
-        <Alert severity="info" sx={{ mb: 3, borderRadius: "12px" }}>
-          {t(
-            "New RFQ submissions and quote awards are currently paused pending automated order & fulfilment integration. Historical requests remain viewable below, and Domestic Wholesale catalogue purchasing remains available."
-          )}
-        </Alert>
-      )}
+
 
       <Grid container spacing={3}>
-        <Grid item xs={12} md={5}>
+        {rfqCommitmentsEnabled && <Grid item xs={12} md={5}>
           <Paper
             elevation={0}
             sx={{
@@ -433,9 +427,9 @@ const TradeRfqSection = () => {
               </Grid>
             </Box>
           </Paper>
-        </Grid>
+        </Grid>}
 
-        <Grid item xs={12} md={7}>
+        <Grid item xs={12} md={rfqCommitmentsEnabled ? 7 : 12}>
           <Paper
             elevation={0}
             sx={{
@@ -462,7 +456,7 @@ const TradeRfqSection = () => {
               </Alert>
             ) : rfqs.length === 0 ? (
               <Typography sx={{ color: "text.secondary", fontSize: "14px", py: 3 }}>
-                {t("No open RFQs yet. Be the first buyer to post a bulk agro sourcing request.")}
+                {t("No sourcing requests to show.")}
               </Typography>
             ) : (
               <Stack spacing={1.5}>

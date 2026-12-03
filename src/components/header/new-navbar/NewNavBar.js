@@ -272,6 +272,7 @@ const NewNavBar = ({ configData }) => {
   const showNavSearch =
     !isSearchlessModule &&
     !isProfilePage &&
+    !router.pathname.startsWith("/trade") &&
     !isLandingPage &&
     (isSearchAwarePage ? scrollTrigger && !searchBannerInView : true);
 

@@ -11,7 +11,6 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import {
   Button,
   Grid,
-  ListItemIcon,
   MenuItem,
   Stack,
   Typography,
@@ -182,7 +181,7 @@ const CustomLanguage = ({
   return (
     <>
       <TopBarButton
-        aria-label={t("Language and market")}
+        aria-label={t("Language")}
         formmobilemenu={formmobilemenu}
         // id="demo-customized-button"
         variant="text"
@@ -245,13 +244,6 @@ const CustomLanguage = ({
               },
             }}
           >
-            <ListItemIcon>
-              {lan.countryFlag ? (
-                <img width="20" src={lan.countryFlag} alt="" />
-              ) : (
-                <TranslateOutlinedIcon fontSize="small" />
-              )}
-            </ListItemIcon>
             {lan.languageName}
           </MenuItem>
         ))}

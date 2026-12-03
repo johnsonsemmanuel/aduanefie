@@ -124,3 +124,13 @@ Discovery excludes products already shown in the popular feed and removes repeat
 Remote main's newer CSP/manifest fixes were merged. Its overlapping old hero/theme/form edits were reconciled with the reviewed split-image layout, saved-location fixes, removed Quick Select and original olive palette. The desktop image supports the copy without putting text over a photograph; mobile retains the location action before the decorative image.
 
 Final regional validation: 26 frontend regression tests pass; optimized production build exits 0; git diff --check passes. Browser verification confirms the generic French language choice translates the core welcome flow while preserving the displayed Accra Mall address. The account menu now delegates to the same shared language control, removing its divergent country/location reset logic. Admin authenticated walkthrough remains pending separate role access.
+
+## Language and market hierarchy pass — 3 December 2026
+
+The shared language menu now exposes only English and Français, without flags or country-language variants. Delivery country remains independent. A regression test fixes this exact two-option contract.
+
+The trade landing page now has shared three-market navigation, a concise Cross Border heading, one route-exploration action and expandable sourcing history. Duplicate wholesale/bloc promotions and domestic group buying were removed from this page. The paused RFQ creation form is hidden; history and quote controls retain existing feature restrictions. RFQ queries mount on opening the workspace, including existing commodity/unit and #rfq deep links. Bulk uses the same market navigation, secondary equipment/group-buy links and wholesale-specific search copy.
+
+The live module API was checked with owner-preview authorization: active catalogues are 1 grocery, 2 wholesale grocery, 4 equipment ecommerce, 5 inputs pharmacy, 6 services and 7 freight parcel. Their records and backend IDs remain intact. THREE_MARKET_STRUCTURE.md maps them to customer markets and records the proposed category expansion. No database category migration or destructive module deletion was performed.
+
+Validation: 27 regression tests pass; final optimized production build exits 0; git diff --check passes. Browser inspection verifies exactly two language menu items, shared Bulk/Cross Border navigation, no paused creation form, and no horizontal overflow at 390px. The unrelated grocery search is hidden on trade routes. The sourcing workspace is code-split and mounts on expansion. Shared trade-bloc cards have 44px actions.

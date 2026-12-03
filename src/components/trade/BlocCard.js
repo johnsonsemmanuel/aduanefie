@@ -12,7 +12,7 @@ const BlocCard = ({ bloc, onOpen }) => {
     <Card
       sx={{
         height: "100%",
-        borderRadius: "20px",
+        borderRadius: 2,
         border: "1px solid",
         borderColor: "divider",
         boxShadow: "none",
@@ -76,7 +76,7 @@ const BlocCard = ({ bloc, onOpen }) => {
         )}
 
         <Box sx={{ mt: "auto", pt: "8px" }}>
-          <Button variant="outlined" size="small" onClick={() => onOpen(bloc)}>
+          <Button variant="outlined" sx={{ minHeight: 44 }} onClick={() => onOpen(bloc)}>
             {t("View corridors")}
           </Button>
         </Box>

@@ -255,3 +255,9 @@ test('language-only preferences never request country/location writes', () => {
   assert.equal(nigeria.changeCountry,true);
   assert.equal(nigeria.country,'NG');
 });
+
+const displayedLanguages = load('src/components/header/top-navbar/language/languageList.js');
+test('language menu has only two language-only choices and no flags', () => {
+  assert.deepEqual(Array.from(displayedLanguages.languageList, item => item.languageCode), ['en','fr']);
+  assert.ok(displayedLanguages.languageList.every(item => !item.countryCode && !item.countryFlag));
+});

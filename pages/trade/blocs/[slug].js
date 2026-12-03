@@ -1,4 +1,5 @@
 import React from "react";
+import MarketNavigation from "components/common/MarketNavigation";
 import CssBaseline from "@mui/material/CssBaseline";
 import {
   Box,
@@ -109,6 +110,7 @@ const TradeBlocDetail = ({ slug, configData, metaData }) => {
         <SimpleMobileHeader title={bloc.name} backHref="/trade/blocs" />
         <CustomContainer>
           <Box sx={{ py: { xs: "16px", md: "32px" } }}>
+            <MarketNavigation active="cross-border" />
             <Button
               size="small"
               onClick={() => router.push("/trade/blocs")}
