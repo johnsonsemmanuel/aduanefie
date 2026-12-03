@@ -12,8 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import CustomContainer from "components/container";
-import MainLayout from "components/layout/MainLayout";
-import SimpleMobileHeader from "components/common/SimpleMobileHeader";
+import WelcomeHeader from "components/landing-page/WelcomeHeader";
 import SEO from "components/seo";
 import MainApi from "api-manage/MainApi";
 import { getCommonServerSideProps } from "utils/serverSidePropsHelper";
@@ -126,7 +125,7 @@ const BecomeAMarketerPage = ({ configData }) => {
           manualAllowed: false,
         });
         setForm((prev) => ({ ...prev, full_name: name }));
-        toast.success(`Account verified: ${name}`);
+        toast.success(`Account name matched: ${name}`);
       } else {
         toast.error(data?.message || "Could not verify this number.");
       }
@@ -154,7 +153,7 @@ const BecomeAMarketerPage = ({ configData }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!verification.token) {
-      toast.error("Verify your mobile money number before applying.");
+      toast.error("Match your payout account name before applying.");
       return;
     }
     if (verification.manualAllowed && !form.full_name.trim()) {
@@ -217,10 +216,10 @@ const BecomeAMarketerPage = ({ configData }) => {
         businessName={effectiveConfig?.business_name}
         configData={effectiveConfig}
       />
-      <MainLayout configData={effectiveConfig}>
-        <SimpleMobileHeader title="Become a Marketer" backHref="/home" />
+      <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+        <WelcomeHeader configData={effectiveConfig} />
         <CustomContainer>
-          <Box sx={{ pt: { xs: 1.5, md: 3 }, pb: { xs: 4, md: 6 } }}>
+          <Box component="main" sx={{ maxWidth: 760, mx: "auto", pt: { xs: 2, md: 3 }, pb: { xs: 4, md: 6 } }}>
             <Paper
               elevation={0}
               sx={{
@@ -231,21 +230,22 @@ const BecomeAMarketerPage = ({ configData }) => {
                 mb: 2.5,
               }}
             >
-              <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: "1.35rem", md: "1.8rem" }, mb: 0.5 }}>
+              <Typography component="h1" variant="h4" sx={{ fontWeight: 700, fontSize: { xs: "1.35rem", md: "1.8rem" }, mb: 0.5 }}>
                 Become a Regional Marketer
               </Typography>
               <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.9)", maxWidth: 560 }}>
-                Onboard farmers and agro-vendors in your region and earn on every verified farm and delivered order.
+                Help farmers join Aduanefie and support field visits in your region.
               </Typography>
+              <Button component="a" href="https://admin.aduanefie.com/marketer-login" variant="outlined" sx={{ mt: 2, minHeight: 44, bgcolor: "background.paper", color: "text.primary", borderColor: "divider", "&:hover": { bgcolor: "background.default" } }}>Already a marketer? Sign in</Button>
             </Paper>
 
             <Box sx={{ maxWidth: 680, mx: "auto" }}>
                 <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, borderRadius: "14px" }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
                     Partner Application
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 2 }}>
-                    Verify your MoMo number to confirm your name, then submit your details.
+                    Match your payout account name, then submit your details for review.
                   </Typography>
 
                   {submittedMsg && (
@@ -276,12 +276,12 @@ const BecomeAMarketerPage = ({ configData }) => {
                         required={verification.manualAllowed}
                         fullWidth
                         size="small"
-                        label={verification.manualAllowed ? "Full Name (entered manually)" : "Full Name (from verification)"}
+                        label={verification.manualAllowed ? "Full Name (entered manually)" : "Account holder name"}
                         disabled={!verification.manualAllowed}
                         helperText={
                           verification.manualAllowed
-                            ? "Enter your name; the number you verified is still used for payout."
-                            : "Verify your number above to confirm this automatically."
+                            ? "Enter your name; the checked account will be used for payout."
+                            : "Check your payout account to fill this automatically."
                         }
                         value={form.full_name}
                         onChange={(e) => setForm({ ...form, full_name: e.target.value })}
@@ -310,7 +310,7 @@ const BecomeAMarketerPage = ({ configData }) => {
                             placeholder={phoneExample}
                             helperText={
                               verification.name
-                                ? `Account verified: ${verification.name}`
+                                ? `Account name matched: ${verification.name}`
                                 : verification.attempts > 0 && !verification.manualAllowed
                                   ? `${MAX_VERIFICATION_ATTEMPTS - verification.attempts} verification attempt(s) remaining.`
                                   : `${phoneDialCode} mobile number`
@@ -325,9 +325,9 @@ const BecomeAMarketerPage = ({ configData }) => {
                             size="small"
                             disabled={verifyingPayout || Boolean(verification.token) || form.phone.trim().length < 9}
                             onClick={handleVerifyPhoneName}
-                            sx={{ whiteSpace: "nowrap", height: "40px", flexShrink: 0 }}
+                            sx={{ whiteSpace: "nowrap", minHeight: "44px", flexShrink: 0 }}
                           >
-                            {verifyingPayout ? "Verifying..." : verification.token ? "Verified" : "Verify Account"}
+                            {verifyingPayout ? "Checking..." : verification.token ? "Checked" : "Check name"}
                           </Button>
                         </Stack>
                       </Stack>
@@ -406,7 +406,7 @@ const BecomeAMarketerPage = ({ configData }) => {
             </Box>
           </Box>
         </CustomContainer>
-      </MainLayout>
+      </Box>
     </>
   );
 };
