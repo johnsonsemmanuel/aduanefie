@@ -16,10 +16,11 @@ import { t } from "i18next";
 import SearchIcon from "@mui/icons-material/Search";
 import { Stack } from "@mui/system";
 import AnimationDots from "../spinner/AnimationDots";
-import MapIcon from '@mui/icons-material/Map';
+import MapIcon from "@mui/icons-material/Map";
 
 const CustomMapSearch = ({
   showCurrentLocation,
+  searchInputValue,
   predictions,
   handleChange,
   HandleChangeForSearch,
@@ -41,7 +42,7 @@ const CustomMapSearch = ({
   searchHeight,
   handleOpen,
   setOpen,
-  notShow
+  notShow,
 }) => {
   const theme = useTheme();
   const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
@@ -55,49 +56,48 @@ const CustomMapSearch = ({
           onChange={(event, value) => handleChange(event, value)}
           value={currentLocationValue}
           clearOnBlur={false}
+          inputValue={searchInputValue}
           loading={frommap === "true" ? placesIsLoading : null}
           // open={true}
           loadingText={
             frommap === "true" ? t("Search suggestions are loading...") : ""
           }
           sx={{
-            '& .MuiOutlinedInput-root': {
-              padding: searchHeight ? '0px' : '9px', // Adjust these values as needed
+            "& .MuiOutlinedInput-root": {
+              padding: searchHeight ? "0px" : "9px", // Adjust these values as needed
             },
           }}
-
           PaperComponent={(props) => (
             <Paper
               sx={{
                 borderRadius: "0 0 5px px",
-
               }}
               {...props}
-
             >
               {props.children}
               <Box textAlign="center" p={1}>
                 {notShow ? null : (
-                   <Button
-                  variant="text"
-                  size="small"
-                  onMouseDown={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    handleOpen?.();
-                  }}
-                  sx={{
-                    width: '100%',
-                    backgroundColor: theme.palette.neutral[300],
-                    display: "flex",
-                    gap: 1,
-                  }}
-                >
-                  <MapIcon />
-                  <Typography variant="body1" color={theme.palette.text.main}>{t("Set from map")}</Typography>
-                </Button>
+                  <Button
+                    variant="text"
+                    size="small"
+                    onClick={() => handleOpen?.()}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                    }}
+                    sx={{
+                      width: "100%",
+                      backgroundColor: theme.palette.neutral[300],
+                      display: "flex",
+                      gap: 1,
+                    }}
+                  >
+                    <MapIcon />
+                    <Typography variant="body1" color={theme.palette.text.main}>
+                      {t("Set from map")}
+                    </Typography>
+                  </Button>
                 )}
-                
               </Box>
             </Paper>
           )}
@@ -110,6 +110,10 @@ const CustomMapSearch = ({
               fromparcel={fromparcel}
               id="outlined-basic"
               {...params}
+              inputProps={{
+                ...params.inputProps,
+                "aria-label": t("Search location"),
+              }}
               placeholder={t("Search location here...")}
               isLanding
               isXSmall
@@ -125,7 +129,7 @@ const CustomMapSearch = ({
                         borderRadius: borderRadius ? borderRadius : "0px",
                         padding: "7px 10px",
                       }}
-                    // onClick={() => handleAgreeLocation()}
+                      // onClick={() => handleAgreeLocation()}
                     >
                       <SearchIcon />
                     </IconButton>
@@ -152,7 +156,7 @@ const CustomMapSearch = ({
                             mr: fromparcel === "true" ? "-61px" : "-31px",
                             padding: "5px",
                             display: fromparcel !== "true" && "none",
-                            marginTop: { xs: "3px", sm: "0px" }
+                            marginTop: { xs: "3px", sm: "0px" },
                           }}
                           onClick={() => handleAgreeLocation?.()}
                         >
@@ -192,18 +196,17 @@ const CustomMapSearch = ({
             ) : (
               <Stack mr={isLanding ? "8px" : "0"}>
                 {isLoading || isRefetching ? (
-                  <IconButton sx={{
-                    padding: "7px",
-
-                  }}>
+                  <IconButton
+                    sx={{
+                      padding: "7px",
+                    }}
+                  >
                     <AnimationDots />
                   </IconButton>
-
                 ) : (
                   <IconButton
                     sx={{
                       padding: "9px",
-
                     }}
                   >
                     <CloseIcon

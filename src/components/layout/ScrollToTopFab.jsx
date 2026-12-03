@@ -35,6 +35,8 @@ const ScrollToTopFab = ({ hasBottomNav = false }) => {
         aria-label={t("Scroll to top")}
         onClick={handleClick}
         sx={{
+          width: 44,
+          height: 44,
           position: "fixed",
           left: { xs: 16, md: 24 },
           bottom: {
@@ -48,7 +50,7 @@ const ScrollToTopFab = ({ hasBottomNav = false }) => {
           boxShadow: "0 6px 18px rgba(0,0,0,0.14)",
           "&:hover": {
             bgcolor: theme.palette.primary.main,
-            color: "#FFFFFF",
+            color: theme.palette.primary.contrastText,
           },
         }}
       >

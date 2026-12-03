@@ -6,6 +6,7 @@ const ts = require('typescript');
 
 function load(path, dependencies = {}, globals = {}) {
   const output = ts.transpileModule(fs.readFileSync(path, 'utf8'), {
+    fileName: path,
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React },
   }).outputText;
   const exports = {};
@@ -199,4 +200,32 @@ test('markets sharing a grocery type retain distinct route identifiers', () => {
   assert.equal(moduleParams.getModuleIdentifier({id:1,module_type:'grocery'}),1);
   assert.equal(moduleParams.getModuleIdentifier({id:2,module_type:'grocery'}),2);
   assert.equal(moduleParams.getModuleIdentifier({id:2,slug:'bulk',module_type:'grocery'}),'bulk');
+});
+
+function recommendationQuery({ customerId, token = null, zone = '[1]', lat = 5.6 } = {}) {
+  const storage = { zoneid: zone, currentLatLng: JSON.stringify({lat,lng:-.17}) };
+  const hooks = load('src/api-manage/hooks/react-query/useGetForYouItems.js', {
+    '../../getApiContent': load('src/api-manage/getApiContent.ts'),
+    '../../ApiRoutes': {for_you_items_api:'/api/v1/items/for-you'},
+    'helper-functions/validLocation': {readCurrentLocation: raw => JSON.parse(raw)},
+    'helper-functions/marketZone': {getActiveCountry: () => 'GH'},
+    'react-redux': {useSelector: fn => fn({profileInfo:{profileInfo:{id:customerId}}})},
+    'react-query': {useQuery: (key, fetch, options) => ({key, fetch, options})},
+    '../../MainApi': {default:{get: async () => ({data:{identical_code:200,errors:[],content:{items:[{id:42}]}}})}},
+    'helper-functions/getModuleId': {getModuleId: () => 2},
+    'helper-functions/getToken': {getToken: () => token},
+  }, {URLSearchParams,window:{},localStorage:{getItem:key => storage[key] || null}});
+  return hooks.useGetForYouItems();
+}
+test('recommendations isolate customer and location caches', () => {
+  const first = recommendationQuery({token:'test-session',customerId:1});
+  const second = recommendationQuery({token:'test-session',customerId:2});
+  const moved = recommendationQuery({token:'test-session',customerId:1,lat:6.7});
+  assert.notEqual(JSON.stringify(first.key),JSON.stringify(second.key));
+  assert.notEqual(JSON.stringify(first.key),JSON.stringify(moved.key));
+  assert.equal(recommendationQuery({token:'test-session'}).options.enabled,false);
+  assert.equal(recommendationQuery({zone:null}).options.enabled,false);
+});
+test('recommendations accept the standard API response envelope', async () => {
+  assert.equal((await recommendationQuery().fetch()).items[0].id,42);
 });

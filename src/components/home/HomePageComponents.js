@@ -42,7 +42,6 @@ import { useGetWishList } from "api-manage/hooks/react-query/rental-wishlist/use
 import { useGetFailedPayment } from "api-manage/hooks/react-query/useGetFailedPayment";
 import { useUpdatePaymentByWallet } from "api-manage/hooks/react-query/useUpdatePaymentByWallet";
 import PaymentMethod from "components/checkout/PaymentMethod";
-import ScrollUpButton from "components/common/ScrollUpButton";
 import IncompleteOrderModal from "components/home/IncompleteOrderModal";
 import { resolveFailedPayment } from "helper-functions/failedPayment";
 import {
@@ -106,7 +105,8 @@ const HomePageComponents = ({
       ? Number(moduleIdFromUrl)
       : undefined;
   const activeModuleId =
-    parsedUrlModuleId ?? (hasMounted ? selectedModule?.id ?? getModuleId() : undefined);
+    parsedUrlModuleId ??
+    (hasMounted ? selectedModule?.id ?? getModuleId() : undefined);
   const isWholesaleModule =
     String(activeModuleId) === String(WHOLESALE_MODULE_ID);
   const moduleType = hasMounted ? getCurrentModuleType() : null;
@@ -353,9 +353,8 @@ const HomePageComponents = ({
                   : { xs: "4px", md: "10px" },
             }}
           >
-
             {getModuleWiseComponents()}
-            {["grocery", "ecommerce", "food", "pharmacy"].includes(moduleType) && (
+            {["ecommerce", "food", "pharmacy"].includes(moduleType) && (
               <PickedForYouSection />
             )}
           </Box>
@@ -477,7 +476,6 @@ const HomePageComponents = ({
             failedOrderPlace={failedOrderPlace}
           />
         </CustomModal>
-        <ScrollUpButton />
         <ModeSwitcherModal
           open={openModeGreeting}
           onClose={() => setOpenModeGreeting(false)}

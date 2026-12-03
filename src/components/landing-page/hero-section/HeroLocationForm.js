@@ -1,3 +1,4 @@
+import { readCurrentLocation } from "helper-functions/validLocation";
 import { normalizePlaceSuggestions } from "utils/normalizePlaceSuggestions";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
@@ -64,6 +65,17 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const [isSelectedByGps, setIsSelectedByGps] = useState(false);
   const gpsRequested = useRef(false);
   const [gpsLoading, setGpsLoading] = useState(false);
+  useEffect(() => {
+    const saved = readCurrentLocation(localStorage.getItem("currentLatLng"));
+    const address = localStorage.getItem("location");
+    if (saved && address) {
+      setLocation(saved);
+      setCurrentLocation(address);
+      setShowCurrentLocation(true);
+      setGeoLocationEnable(true);
+      setZoneIdEnabled(true);
+    }
+  }, []);
   const handleGpsSuccess = useCallback(({ coords }) => {
     if (!gpsRequested.current) return;
     gpsRequested.current = false;
@@ -129,6 +141,9 @@ const HeroLocationForm = ({ onLocationSaved }) => {
 
   const HandleChangeForSearch = (event) => {
     setSearchKey(event.target.value);
+    setLocation(undefined);
+    setZoneIdEnabled(false);
+    setPlaceDetailsEnabled(false);
     if (event.target.value) {
       setEnabled(true);
       setGeoLocationEnable(true);
@@ -144,8 +159,15 @@ const HeroLocationForm = ({ onLocationSaved }) => {
       setPlaceDescription(value?.description);
       setZoneIdEnabled(false);
       setGeoLocationEnable(true);
+      setPlaceDetailsEnabled(true);
+      if (value.place_id === placeId && placeDetails?.location) {
+        setLocation({
+          lat: placeDetails.location.latitude,
+          lng: placeDetails.location.longitude,
+        });
+        setZoneIdEnabled(true);
+      }
     }
-    setPlaceDetailsEnabled(true);
   };
   const { data: places, isLoading } = useGetAutocompletePlace(
     searchKey,
@@ -293,7 +315,8 @@ const HeroLocationForm = ({ onLocationSaved }) => {
               <HeroFormInputWrapper>
                 <CustomMapSearch
                   isLoading={isLoadingGeoCode}
-                  showCurrentLocation={showCurrentLocation}
+                  showCurrentLocation={false}
+                  searchInputValue={currentLocation || ""}
                   predictions={predictions}
                   handleChange={handleChange}
                   HandleChangeForSearch={HandleChangeForSearch}
@@ -346,16 +369,16 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                       }}
                     >
                       {!isSelectedByGps && (
-                        <GpsFixedIcon
-                          id="gps-locate-icon"
+                        <IconButton
+                          aria-label={t("Use my current location")}
                           onClick={handleAgreeLocation}
-                          sx={{
-                            fontSize: { xs: "20px", sm: "24px" },
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        />
+                          sx={{ width: 44, height: 44, color: "text.primary" }}
+                        >
+                          <GpsFixedIcon
+                            id="gps-locate-icon"
+                            sx={{ fontSize: 22 }}
+                          />
+                        </IconButton>
                       )}
                     </CustomStackFullWidth>
                   </Box>
@@ -410,6 +433,13 @@ const HeroLocationForm = ({ onLocationSaved }) => {
             open={open}
             handleClose={handleClose}
             selectedLocation={location}
+            onLocationSaved={(nextLocation, address) => {
+              setLocation(nextLocation);
+              setCurrentLocation(address);
+              setShowCurrentLocation(true);
+              setZoneIdEnabled(true);
+              onLocationSaved?.(address);
+            }}
             disableAutoFocus
             userLocation={location}
           />

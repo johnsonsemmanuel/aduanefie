@@ -1,4 +1,4 @@
-import { Box, Typography, useTheme } from "@mui/material";
+import { alpha, Box, Typography, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CustomContainer from "components/container";
@@ -27,74 +27,143 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
   return (
     <CustomContainer>
       <Box
-        component="section"
-        aria-labelledby="welcome-title"
-        sx={{ pt: { xs: 4, md: 7 }, pb: 1, maxWidth: 760 }}
-      >
-        <Typography
-          component="p"
-          sx={{ color: "text.primary", fontWeight: 700, fontSize: 14, mb: 1.5 }}
-        >
-          {t("Aduanefie agricultural marketplace")}
-        </Typography>
-        <Typography
-          component="h1"
-          id="welcome-title"
-          sx={{
-            fontSize: { xs: 30, sm: 38, md: 48 },
-            fontWeight: 700,
-            lineHeight: 1.15,
-            letterSpacing: "-0.025em",
-            color: "text.primary",
-            mb: 2,
-          }}
-        >
-          <DollarSignHighlighter theme={theme} text={title} />
-        </Typography>
-        <Typography
-          component="p"
-          sx={{
-            fontSize: { xs: 16, md: 18 },
-            lineHeight: 1.65,
-            color: "text.secondary",
-            maxWidth: 660,
-          }}
-        >
-          {description}
-        </Typography>
-      </Box>
-      <Box
-        component="section"
-        aria-labelledby="welcome-location-title"
         sx={{
-          mt: 2,
-          mb: 1,
-          p: { xs: 2, md: 3 },
-          maxWidth: 760,
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2,
-          bgcolor: "background.paper",
+          mt: { xs: 2, md: 3 },
+          position: "relative",
+          borderRadius: 3,
+          background: (theme) =>
+            `radial-gradient(ellipse at top left, ${alpha(
+              theme.palette.primary.main,
+              0.12
+            )}, transparent 65%)`,
+          p: { xs: 0, md: 3 },
         }}
       >
-        <Typography
-          component="h2"
-          id="welcome-location-title"
-          sx={{ fontSize: 18, fontWeight: 700, mb: 0.75 }}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "1.15fr 1fr" },
+            alignItems: "stretch",
+            gap: { xs: 2, md: 4 },
+          }}
         >
-          {t("Choose your location")}
-        </Typography>
-        <Typography
-          sx={{ fontSize: 14, lineHeight: 1.5, color: "text.secondary", mb: 1 }}
-        >
-          {t("Check nearby markets and delivery availability.")}
-        </Typography>
-        {currentAddress && (
-          <Typography sx={{ fontSize: 14, color: "text.primary", mb: 1 }}>
-            {t("Current location")}: {currentAddress}
-          </Typography>
-        )}
-        <HeroLocationForm onLocationSaved={setCurrentAddress} />
+          <Box>
+            <Box
+              component="section"
+              aria-labelledby="welcome-title"
+              sx={{ pt: { xs: 2, md: 1 }, pb: 1, maxWidth: 760 }}
+            >
+              <Typography
+                component="p"
+                sx={{
+                  color: "text.primary",
+                  fontWeight: 700,
+                  fontSize: 14,
+                  mb: 1.5,
+                }}
+              >
+                {t("Aduanefie agricultural marketplace")}
+              </Typography>
+              <Typography
+                component="h1"
+                id="welcome-title"
+                sx={{
+                  fontSize: { xs: 30, sm: 38, md: 48 },
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.025em",
+                  color: "text.primary",
+                  mb: 2,
+                }}
+              >
+                <DollarSignHighlighter theme={theme} text={title} />
+              </Typography>
+              <Typography
+                component="p"
+                sx={{
+                  fontSize: { xs: 16, md: 18 },
+                  lineHeight: 1.65,
+                  color: "text.secondary",
+                  maxWidth: 660,
+                }}
+              >
+                {description}
+              </Typography>
+            </Box>
+            <Box
+              component="section"
+              aria-labelledby="welcome-location-title"
+              sx={{
+                mt: 2,
+                mb: 1,
+                p: { xs: 2, md: 3 },
+                maxWidth: 760,
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                bgcolor: "background.paper",
+              }}
+            >
+              <Typography
+                component="h2"
+                id="welcome-location-title"
+                sx={{ fontSize: 18, fontWeight: 700, mb: 0.75 }}
+              >
+                {t("Choose your location")}
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: 14,
+                  lineHeight: 1.5,
+                  color: "text.secondary",
+                  mb: 1,
+                }}
+              >
+                {t("Check nearby markets and delivery availability.")}
+              </Typography>
+              {currentAddress && (
+                <Typography sx={{ fontSize: 14, color: "text.primary", mb: 1 }}>
+                  {t("Current location")}: {currentAddress}
+                </Typography>
+              )}
+              <HeroLocationForm onLocationSaved={setCurrentAddress} />
+            </Box>
+          </Box>
+          <Box
+            component="picture"
+            sx={{
+              display: "block",
+              overflow: "hidden",
+              borderRadius: 3,
+              minHeight: { xs: 180, md: 420 },
+              height: { xs: 180, md: "100%" },
+              position: "relative",
+              bgcolor: "background.paper",
+            }}
+          >
+            <source
+              media="(max-width: 600px)"
+              srcSet="/images/welcome/harvest-market-mobile.webp"
+            />
+            <Box
+              component="img"
+              src="/images/welcome/harvest-market.webp"
+              alt="Freshly harvested vegetables, maize and yams in market baskets"
+              width={1672}
+              height={941}
+              decoding="async"
+              fetchPriority="high"
+              sx={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                display: "block",
+                position: { md: "absolute" },
+                inset: 0,
+              }}
+            />
+          </Box>
+        </Box>
       </Box>
       <MarketEntryActions />
     </CustomContainer>

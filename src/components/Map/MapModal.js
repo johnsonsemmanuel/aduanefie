@@ -61,6 +61,7 @@ const MapModal = ({
   fromStore,
   selectedLocation,
   fromparcel,
+  onLocationSaved,
 }) => {
   const router = useRouter();
   const theme = useTheme();
@@ -237,6 +238,10 @@ const MapModal = ({
         toast.success(t("New location has been set."));
       }
 
+      onLocationSaved?.(
+        location,
+        geoCodeResults?.results?.[0]?.formatted_address
+      );
       if (toparcel === "1") {
         handleLocation(
           location,

@@ -84,7 +84,7 @@ import VariationModal from "components/home/module-wise-components/service/compo
 import { getServiceCardPricing } from "components/home/module-wise-components/service/components/common/ServiceCardPricing";
 
 const FoodDetailModal = dynamic(() =>
-  import("../../food-details/foodDetail-modal/FoodDetailModal"),
+  import("../../food-details/foodDetail-modal/FoodDetailModal")
 );
 const ModuleModal = dynamic(() => import("../ModuleModal"));
 
@@ -130,7 +130,7 @@ const WishlistBtn = styled(IconButton, {
   zIndex: 2,
 }));
 
-const AddBtn = styled(Box)(({ theme }) => ({
+const AddBtn = styled(IconButton)(({ theme }) => ({
   position: "absolute",
   bottom: 9,
   right: 9,
@@ -162,7 +162,7 @@ const IncDecContainer = styled(Box)(({ theme }) => ({
   overflow: "hidden",
 }));
 
-const IncDecBtn = styled(Box)(({ theme }) => ({
+const IncDecBtn = styled(IconButton)(({ theme }) => ({
   width: 36,
   height: 36,
   display: "flex",
@@ -458,7 +458,7 @@ export const CartControls = ({
 
   if (!isProductExist) {
     return (
-      <AddBtn onClick={onAdd} sx={sx}>
+      <AddBtn aria-label="Add to cart" onClick={onAdd} sx={sx}>
         {isLoading ? (
           <CircularProgress size={14} />
         ) : (
@@ -492,7 +492,7 @@ export const CartControls = ({
       sx={{ ...(isHorizontal ? { bottom: 7, right: 7 } : {}), ...sx }}
     >
       <Box sx={sideSx}>
-        <IncDecBtn onClick={onDecrement}>
+        <IncDecBtn aria-label="Decrease quantity" onClick={onDecrement}>
           {count === 1 ? (
             <i
               className="fi fi-bs-trash"
@@ -523,7 +523,7 @@ export const CartControls = ({
         {updateLoading ? <CircularProgress size={12} /> : count}
       </Typography>
       <Box sx={sideSx}>
-        <IncDecBtn onClick={onIncrement}>
+        <IncDecBtn aria-label="Increase quantity" onClick={onIncrement}>
           <AddIcon sx={{ fontSize: "16px", color: "neutral.1050" }} />
         </IncDecBtn>
       </Box>
@@ -622,6 +622,9 @@ const ImageOverlay = ({
         )}
       </Box>
       <WishlistBtn
+        aria-label={
+          isWishlisted ? "Remove from favourites" : "Save to favourites"
+        }
         variant={isHorizontal ? "horizontal" : "vertical"}
         onClick={onWishlist}
         sx={{ width: btnSize, height: btnSize }}
@@ -709,6 +712,9 @@ const PharmacyImageOverlay = ({
         )}
       </Box>
       <WishlistBtn
+        aria-label={
+          isWishlisted ? "Remove from favourites" : "Save to favourites"
+        }
         variant={isHorizontal ? "horizontal" : "vertical"}
         onClick={onWishlist}
         sx={{ width: btnSize, height: btnSize }}
@@ -732,6 +738,7 @@ const PharmacyImageOverlay = ({
 
 export const InfoSection = ({
   isHorizontal,
+  onOpen,
   item,
   isStore,
   displayPrice,
@@ -744,10 +751,25 @@ export const InfoSection = ({
   const { ref: nameRef, isEllipsed } = useTextEllipsis(item?.name);
   const nameTypography = (
     <Typography
+      component={onOpen ? "button" : "p"}
+      type={onOpen ? "button" : undefined}
+      onClick={
+        onOpen
+          ? (event) => {
+              event.stopPropagation();
+              onOpen();
+            }
+          : undefined
+      }
       ref={nameRef}
       dir="auto"
       sx={{
-        fontSize: { xs: "13px", md: "16px" },
+        border: 0,
+        background: "transparent",
+        p: 0,
+        cursor: onOpen ? "pointer" : "inherit",
+        fontFamily: "inherit",
+        fontSize: { xs: "14px", md: "16px" },
         fontWeight: 400,
         color: "customColor.textNeutral",
         lineHeight: 1.15,
@@ -847,7 +869,8 @@ export const InfoSection = ({
                 flexShrink: 0,
               }}
             >
-              / {({
+              /{" "}
+              {{
                 kg: "kg",
                 bag_50kg: "50kg",
                 bag_100kg: "100kg",
@@ -855,9 +878,12 @@ export const InfoSection = ({
                 bunch: "Bunch",
                 ton: "Ton",
                 box: "Box",
-              }[item.agro_unit] || item.agro_unit)}
+              }[item.agro_unit] || item.agro_unit}
               {Number(item?.unit_weight_kg) > 0 && displayPrice > 0 && (
-                <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>
+                <Box
+                  component="span"
+                  sx={{ display: { xs: "none", md: "inline" } }}
+                >
                   {` (${getAmountWithSign(
                     (displayPrice / Number(item.unit_weight_kg)).toFixed(2)
                   )}/kg)`}
@@ -954,16 +980,26 @@ export const InfoSection = ({
                   whiteSpace: "nowrap",
                 }}
               >
-                <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>
+                <Box
+                  component="span"
+                  sx={{ display: { xs: "inline", sm: "none" } }}
+                >
                   {item?.pre_order_available ? t("Pre-Order") : t("Growing")}
                 </Box>
-                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-                  {item?.pre_order_available ? t("Live Farming · Pre-Order") : t("Live Farming")}
+                <Box
+                  component="span"
+                  sx={{ display: { xs: "none", sm: "inline" } }}
+                >
+                  {item?.pre_order_available
+                    ? t("Live Farming · Pre-Order")
+                    : t("Live Farming")}
                 </Box>
               </Typography>
             </DeliveryBadge>
           )}
-          <Box sx={{ display: { xs: "none", sm: "inline-flex" }, flexShrink: 0 }}>
+          <Box
+            sx={{ display: { xs: "none", sm: "inline-flex" }, flexShrink: 0 }}
+          >
             <InsuranceBadge item={item} variant="compact" />
           </Box>
           {item?.effective_farming_status === "harvest_ready" && (
@@ -1312,7 +1348,7 @@ export const RentalImageOverlay = ({
   const theme = useTheme();
   const { t } = useTranslation();
   const totalVehicleCount = Number(
-    item?.total_vehicle_count ?? item?.total_vehicles ?? 0,
+    item?.total_vehicle_count ?? item?.total_vehicles ?? 0
   );
   const extraVehicleCount = Math.max(totalVehicleCount - 1, 0);
   const showInfoButton = totalVehicleCount > 1;
@@ -1320,7 +1356,7 @@ export const RentalImageOverlay = ({
     ? `${extraVehicleCount} ${t(
         extraVehicleCount === 1
           ? "More Similar Vehicle"
-          : "More Similar Vehicles",
+          : "More Similar Vehicles"
       )}`
     : "";
   return (
@@ -1346,6 +1382,9 @@ export const RentalImageOverlay = ({
 
       {/* Wishlist - top-right */}
       <WishlistBtn
+        aria-label={
+          isWishlisted ? "Remove from favourites" : "Save to favourites"
+        }
         variant="vertical"
         onClick={onWishlist}
         sx={{ top: 9, right: 9, width: 26, height: 26 }}
@@ -1699,7 +1738,7 @@ const NewProductCard = ({
             selectedAddons: i?.item?.addons,
             itemBasePrice: i?.item?.price,
             selectedOption: i?.variation,
-          }),
+          })
         );
       }
     });
@@ -1719,7 +1758,7 @@ const NewProductCard = ({
           selectedAddons: i?.item?.addons,
           itemBasePrice: i?.item?.price,
           selectedOption: i?.variation,
-        }),
+        })
       );
     });
   };
@@ -1752,7 +1791,7 @@ const NewProductCard = ({
             {
               onSuccess: handleAddSuccess,
               onError: onErrorResponse,
-            },
+            }
           );
       } else {
         dispatch({ type: ACTION.setClearCartModal, payload: true });
@@ -1764,7 +1803,7 @@ const NewProductCard = ({
           {
             onSuccess: handleAddSuccess,
             onError: onErrorResponse,
-          },
+          }
         );
     }
   };
@@ -1790,7 +1829,7 @@ const NewProductCard = ({
           },
           store_id: item?.store_id,
         },
-        { onSuccess: handleAddSuccess, onError: onErrorResponse },
+        { onSuccess: handleAddSuccess, onError: onErrorResponse }
       );
     } else {
       dispatch({ type: ACTION.setClearCartModal, payload: false });
@@ -1806,7 +1845,7 @@ const NewProductCard = ({
       isInCart,
       updateQuantity,
       getPriceAfterQuantityChange(isInCart, updateQuantity),
-      getGuestId(),
+      getGuestId()
     );
 
     if (getCurrentModuleType() === ModuleTypes.FOOD) {
@@ -1866,7 +1905,7 @@ const NewProductCard = ({
             toast.success(t("Removed from cart."));
           },
           onError: onErrorResponse,
-        },
+        }
       );
     } else {
       const updateQuantity = isInCart.quantity - 1;
@@ -1875,12 +1914,12 @@ const NewProductCard = ({
           isInCart,
           updateQuantity,
           getPriceAfterQuantityChange(isInCart, updateQuantity),
-          getGuestId(),
+          getGuestId()
         ),
         {
           onSuccess: cartUpdateHandleSuccessDecrement,
           onError: onErrorResponse,
-        },
+        }
       );
     }
   };
@@ -1902,7 +1941,7 @@ const NewProductCard = ({
           reduxDispatch(
             isServiceModule
               ? removeWishListService(item?.id)
-              : removeWishListItem(item?.id),
+              : removeWishListItem(item?.id)
           );
           queryClient.invalidateQueries("wishlist");
           toast.success(res.message, { id: "wishlist" });
@@ -1916,7 +1955,7 @@ const NewProductCard = ({
       addFavoriteMutation(item?.id, {
         onSuccess: (res) => {
           reduxDispatch(
-            isServiceModule ? addWishListService(item) : addWishList(item),
+            isServiceModule ? addWishListService(item) : addWishList(item)
           );
           queryClient.invalidateQueries("wishlist");
           toast.success(res?.message);
@@ -1950,7 +1989,7 @@ const NewProductCard = ({
     const computedPrice = selected.reduce(
       (sum, { variation, quantity }) =>
         sum + (variation?.price ?? 0) * (quantity ?? 1),
-      0,
+      0
     );
     const variants = selected.map(({ variation, quantity }) => ({
       variant_key: variation?.variant_key,
@@ -1966,7 +2005,7 @@ const NewProductCard = ({
     };
     addToMutate(
       { postData: itemObject, store_id: item?.store_id },
-      { onSuccess: handleAddSuccess, onError: onErrorResponse },
+      { onSuccess: handleAddSuccess, onError: onErrorResponse }
     );
   };
 
@@ -1980,23 +2019,23 @@ const NewProductCard = ({
       variation?.variant_key ?? variation?.name;
 
     const prevCartItems = cartList.filter(
-      (c) => c.id === item?.id && c.selectedOption != null,
+      (c) => c.id === item?.id && c.selectedOption != null
     );
 
     const newVariantMap = new Map(
       newSelected.map(({ variation, quantity }) => [
         identifyVariant(variation),
         quantity,
-      ]),
+      ])
     );
     const prevVariantMap = new Map(
-      prevCartItems.map((c) => [identifyVariant(c.selectedOption), c.quantity]),
+      prevCartItems.map((c) => [identifyVariant(c.selectedOption), c.quantity])
     );
 
     const nothingChanged =
       newVariantMap.size === prevVariantMap.size &&
       [...newVariantMap.entries()].every(
-        ([key, qty]) => prevVariantMap.get(key) === qty,
+        ([key, qty]) => prevVariantMap.get(key) === qty
       );
 
     if (nothingChanged) {
@@ -2006,8 +2045,7 @@ const NewProductCard = ({
     }
 
     const itemsToDelete = prevCartItems.filter(
-      (prevItem) =>
-        !newVariantMap.has(identifyVariant(prevItem.selectedOption)),
+      (prevItem) => !newVariantMap.has(identifyVariant(prevItem.selectedOption))
     );
 
     const hasChangedVariants = newSelected.some(({ variation, quantity }) => {
@@ -2028,8 +2066,8 @@ const NewProductCard = ({
             cart_id: prevItem.cartItemId,
             store_id: prevItem.store_id ?? prevItem.store?.id,
             guestId: getGuestId(),
-          }).then(() => reduxDispatch(setRemoveItemFromCart(prevItem))),
-        ),
+          }).then(() => reduxDispatch(setRemoveItemFromCart(prevItem)))
+        )
       );
       deleteResults
         .filter((r) => r.status === "rejected")
@@ -2039,7 +2077,7 @@ const NewProductCard = ({
         const computedPrice = newSelected.reduce(
           (sum, { variation, quantity }) =>
             sum + (variation?.price ?? 0) * (quantity ?? 1),
-          0,
+          0
         );
         const variants = newSelected.map(({ variation, quantity }) => ({
           variant_key: variation?.variant_key,
@@ -2366,7 +2404,7 @@ const NewProductCard = ({
             "&:hover": {
               boxShadow: `0px 4px 12px ${alpha(
                 theme.palette.neutral[1000],
-                0.08,
+                0.08
               )}`,
             },
             ...horizontalStyle,
@@ -2481,6 +2519,7 @@ const NewProductCard = ({
             />
           </ImageContainer>
           <InfoSection
+            onOpen={handleClick}
             isHorizontal={false}
             item={item}
             isStore={isStore}
@@ -2515,13 +2554,14 @@ const NewProductCard = ({
             "&:hover": {
               boxShadow: `0px 4px 12px ${alpha(
                 theme.palette.neutral[1000],
-                0.08,
+                0.08
               )}`,
             },
             ...horizontalStyle,
           }}
         >
           <InfoSection
+            onOpen={handleClick}
             isHorizontal
             item={item}
             isStore={isStore}

@@ -7,7 +7,26 @@ export const CustomSearchField = styled(Paper)(({ theme }) => ({
   width: "100%",
   border: "none",
 }));
-export const SearchLocationTextField = styled(TextField)(
+export const SearchLocationTextField = styled(TextField, {
+  shouldForwardProp: (prop) =>
+    ![
+      "theme",
+      "ownerState",
+      "sx",
+      "as",
+      "language_direction",
+      "frommap",
+      "fromparcel",
+      "margin_top",
+      "isLanding",
+      "isXSmall",
+      "searchHeight",
+      "showCurrentLocation",
+      "backgroundColor",
+      "toReceiver",
+      "noleftborder",
+    ].includes(prop),
+})(
   ({
     theme,
     language_direction,
@@ -19,11 +38,12 @@ export const SearchLocationTextField = styled(TextField)(
     searchHeight,
     showCurrentLocation,
     backgroundColor,
-    toReceiver
+    toReceiver,
   }) => ({
-
     width: "100%",
-    backgroundColor: backgroundColor ? theme.palette.neutral[100] : theme.palette.neutral[300],
+    backgroundColor: backgroundColor
+      ? theme.palette.neutral[100]
+      : theme.palette.neutral[300],
     // height: searchHeight??"44px",
     borderRadius: isXSmall && isLanding ? "4px" : "0 0 4px 4px",
     border: "none",
@@ -32,7 +52,7 @@ export const SearchLocationTextField = styled(TextField)(
     },
     "& .MuiOutlinedInput-root": {
       //color: theme.palette.primary.main,
-      fontSize: fromparcel === "true" ? "12px" : { xs: "12px", sm: "16px" },
+      fontSize: fromparcel === "true" ? "12px" : "16px",
       padding: fromparcel === "true" && "5px",
       height: fromparcel === "true" && "45px",
 

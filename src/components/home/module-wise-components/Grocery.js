@@ -38,7 +38,7 @@ import BundleItemsSection from "./shared/BundleItemsSection";
 import { useRouter } from "next/router";
 import LastOrdersSection from "./food/LastOrdersSection";
 import QuickDeliverySection from "./food/QuickDeliverySection";
-import TopPicksSection from "./grocery/TopPicksSection";
+import PickedForYouSection from "components/home/for-you/PickedForYouSection";
 import Brands from "../brands";
 import FlashSalesSection from "./ecommerce/FlashSalesSection";
 import LiveFarmingSection from "components/home/live-farming/LiveFarmingSection";
@@ -59,7 +59,7 @@ const Grocery = (props) => {
   const [isVisited, setIsVisited] = useState(false);
   const [storeData, setStoreData] = React.useState([]);
   const { orderDetailsModalOpen, orderInformation } = useSelector(
-    (state) => state.utilsData,
+    (state) => state.utilsData
   );
   const { data, refetch, isLoading } = useGetOtherBanners();
   // The other-banners query is enabled:false - fetch it here so the
@@ -191,16 +191,6 @@ const Grocery = (props) => {
           <MobileAppBanner />
         </CustomContainer>
       </S>
-      <S>
-        <CustomContainer
-          sx={{
-            paddingLeft: "16px !important",
-            paddingRight: "0 !important",
-          }}
-        >
-          <TopPicksSection />
-        </CustomContainer>
-      </S>
 
       <S>
         <CustomContainer
@@ -243,6 +233,11 @@ const Grocery = (props) => {
       <S>
         <CustomContainer>
           <PromotionalBanner bannerData={data} />
+        </CustomContainer>
+      </S>
+      <S>
+        <CustomContainer>
+          <PickedForYouSection inset />
         </CustomContainer>
       </S>
       <S>
