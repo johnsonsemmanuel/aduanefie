@@ -477,12 +477,8 @@ const ProfileIntro = ({
         }}
       >
         {[
-          { label: t("Buy Again"), path: "/profile?page=my-orders" },
           { label: t("My Group Buys"), path: "/group-buys" },
-          { label: t("Live Farms"), path: "/live-farming" },
-          { label: t("Monthly Orders"), path: "/profile?page=monthly-cart-list" },
           { label: t("Saved Items"), path: "/home/wishlist" },
-          { label: t("Track Order"), path: "/track-order" },
         ].map((action) => (
           <Button
             key={action.path}
@@ -490,6 +486,7 @@ const ProfileIntro = ({
             variant="outlined"
             onClick={() => router.push(action.path)}
             sx={{
+              minHeight: 44,
               flexShrink: 0,
               whiteSpace: "nowrap",
               borderRadius: "999px",

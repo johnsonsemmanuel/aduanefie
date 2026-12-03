@@ -4,23 +4,21 @@ export const MARKET_GROUPS = [
   {
     key: "nearby",
     title: "Nearby Market",
-    description: "Shop fresh produce from nearby farms and sellers.",
+    description: "Fresh produce, farm inputs and local services.",
     action: "Shop nearby",
     moduleId: 1,
   },
   {
     key: "bulk",
     title: "Bulk",
-    description:
-      "Buy larger quantities. Check minimum orders, pack sizes and delivery terms.",
+    description: "Wholesale produce and farm equipment.",
     action: "Browse bulk produce",
     moduleId: 2,
   },
   {
     key: "cross-border",
     title: "Cross Border",
-    description:
-      "Explore African trade corridors and sourcing support. Trade arrangements require approval.",
+    description: "Source across Africa. Trade arrangements require approval.",
     action: "Explore cross-border trade",
     href: "/trade",
   },
@@ -28,8 +26,8 @@ export const MARKET_GROUPS = [
 
 export const getMarketGroup = (module) => {
   if (
-    String(module?.id) === "2" ||
-    /wholesale|bulk/i.test(module?.module_name || "") ||
+    ["2", "4"].includes(String(module?.id)) ||
+    /wholesale|bulk|equipment|machinery/i.test(module?.module_name || "") ||
     module?.module_type === "parcel"
   )
     return "bulk";

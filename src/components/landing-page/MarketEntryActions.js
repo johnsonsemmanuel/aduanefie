@@ -20,10 +20,10 @@ export default function MarketEntryActions() {
         sx={{ mt: 2 }}
       >
         <Typography color="text.secondary">
-          {t("Grow your business with Aduanefie")}
+          {t("For farmers, suppliers and equipment manufacturers")}
         </Typography>
         <Button component={Link} href="/store-registration">
-          {t("Register your farm or store")}
+          {t("Register your business")}
         </Button>
       </Stack>
     </Box>

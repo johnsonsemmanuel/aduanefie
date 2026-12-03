@@ -1,3 +1,10 @@
+import TranslateOutlinedIcon from "@mui/icons-material/TranslateOutlined";
+import { safeJsonParse } from "utils/safeJsonParse";
+import { getActiveCountry } from "helper-functions/marketZone";
+import {
+  resolveLanguageOption,
+  localePreferenceChange,
+} from "utils/localeSelection";
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable @next/next/no-img-element */
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -61,8 +68,9 @@ const CustomLanguage = ({
   const queryClient = useQueryClient();
   useEffect(() => {
     if (typeof window !== "undefined") {
-      let languageSetting = JSON.parse(
-        localStorage.getItem("language-setting")
+      let languageSetting = safeJsonParse(
+        localStorage.getItem("language-setting"),
+        "en"
       );
       const isSupported = languageList?.some(
         (item) => item?.languageCode === languageSetting
@@ -82,12 +90,16 @@ const CustomLanguage = ({
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      let languageSetting = JSON.parse(
-        localStorage.getItem("language-setting")
+      let languageSetting = safeJsonParse(
+        localStorage.getItem("language-setting"),
+        "en"
       );
-      let country = JSON.parse(localStorage.getItem("country"));
+      let country = safeJsonParse(
+        localStorage.getItem("country"),
+        getActiveCountry()
+      );
       if (languageSetting) {
-        dispatch(setCountryCode(country));
+        if (country) dispatch(setCountryCode(country));
         dispatch(setLanguage(languageSetting));
         i18n.changeLanguage(languageSetting);
       }
@@ -118,12 +130,21 @@ const CustomLanguage = ({
   };
 
   const handleChangeLanguage = (lan) => {
-    clearStoredZoneAndLocationOnCountryChange(lan?.countryCode);
-    dispatch(setLanguage(lan?.languageCode));
-    dispatch(setCountryCode(lan?.countryCode));
-    cookie.set("languageSetting", lan?.languageCode);
-    localStorage.setItem("language-setting", JSON.stringify(lan?.languageCode));
-    localStorage.setItem("country", JSON.stringify(lan?.countryCode));
+    const preference = localePreferenceChange(
+      lan,
+      countryCode || getActiveCountry()
+    );
+    if (preference.changeCountry) {
+      clearStoredZoneAndLocationOnCountryChange(preference.country);
+      dispatch(setCountryCode(preference.country));
+      localStorage.setItem("country", JSON.stringify(preference.country));
+    }
+    dispatch(setLanguage(preference.language));
+    cookie.set("languageSetting", preference.language);
+    localStorage.setItem(
+      "language-setting",
+      JSON.stringify(preference.language)
+    );
 
     saveSettings({
       ...values,
@@ -145,7 +166,9 @@ const CustomLanguage = ({
     handleClose?.();
   };
   const handleSelection = (lan) => {
-    setSelectedLanguage(lan);
+    if (!lan.countryCode || lan.countryCode === getActiveCountry())
+      handleChangeLanguage(lan);
+    else setSelectedLanguage(lan);
   };
   const handleCloseModal = () => {
     setSelectedLanguage(null);
@@ -159,6 +182,7 @@ const CustomLanguage = ({
   return (
     <>
       <TopBarButton
+        aria-label={t("Language and market")}
         formmobilemenu={formmobilemenu}
         // id="demo-customized-button"
         variant="text"
@@ -179,14 +203,7 @@ const CustomLanguage = ({
         }}
         startIcon={
           <Stack color={theme.palette.neutral[1000]}>
-            <img
-              alt="start"
-              width="20"
-              src={
-                languageList?.find((item) => item?.languageCode === language)
-                  ?.countryFlag
-              }
-            />
+            <TranslateOutlinedIcon sx={{ fontSize: 20 }} />
           </Stack>
         }
         endIcon={
@@ -198,8 +215,11 @@ const CustomLanguage = ({
         {!noText && (
           <Typography color={theme.palette.neutral[1000]}>
             {
-              languageList?.find((item) => item?.languageCode === language)
-                ?.languageName
+              resolveLanguageOption(
+                languageList,
+                language,
+                countryCode || getActiveCountry()
+              )?.languageName
             }
           </Typography>
         )}
@@ -226,7 +246,11 @@ const CustomLanguage = ({
             }}
           >
             <ListItemIcon>
-              <img width="20" src={lan?.countryFlag} alt="flag" />
+              {lan.countryFlag ? (
+                <img width="20" src={lan.countryFlag} alt="" />
+              ) : (
+                <TranslateOutlinedIcon fontSize="small" />
+              )}
             </ListItemIcon>
             {lan.languageName}
           </MenuItem>
@@ -237,55 +261,50 @@ const CustomLanguage = ({
         closeButton
         handleClose={handleCloseModal}
       >
-        <CustomPaperBigCard
-          noboxshadow="true"
-          sx={{ width: "100%" }}
-        >
-              <CustomStackFullWidth
-                spacing={2}
-                alignItems="center"
-                justifyContent="center"
-              >
-                <Grid container spacing={2}>
-                  <Grid item xs={12} align="center">
-                    <CustomStackFullWidth spacing={1}>
-                      <Typography variant="h6">
-                        {t("Are you sure to change the language?")}
-                      </Typography>
-                      <Typography variant="h8">
-                        {t(
-                          "The content will be translated to the selected language."
-                        )}
-                      </Typography>
-                    </CustomStackFullWidth>
-                  </Grid>
-                  <Grid item xs={12}>
-                    <CustomStackFullWidth
-                      direction="row"
-                      alignItems="center"
-                      justifyContent="center"
-                      spacing={2}
-                    >
-                      <Button
-                        sx={{ maxWidth: "200px" }}
-                        variant="outlined"
-                        fullWidth
-                        onClick={handleCloseModal}
-                      >
-                        {t("No")}
-                      </Button>
-                      <Button
-                        sx={{ maxWidth: "200px" }}
-                        fullWidth
-                        variant="contained"
-                        onClick={() => handleYes(selectedLanguage)}
-                      >
-                        {t("Yes")}
-                      </Button>
-                    </CustomStackFullWidth>
-                  </Grid>
-                </Grid>
-            </CustomStackFullWidth>
+        <CustomPaperBigCard noboxshadow="true" sx={{ width: "100%" }}>
+          <CustomStackFullWidth
+            spacing={2}
+            alignItems="center"
+            justifyContent="center"
+          >
+            <Grid container spacing={2}>
+              <Grid item xs={12} align="center">
+                <CustomStackFullWidth spacing={1}>
+                  <Typography variant="h6">{t("Change market?")}</Typography>
+                  <Typography variant="h8">
+                    {t(
+                      "Changing market clears the previous delivery location."
+                    )}
+                  </Typography>
+                </CustomStackFullWidth>
+              </Grid>
+              <Grid item xs={12}>
+                <CustomStackFullWidth
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="center"
+                  spacing={2}
+                >
+                  <Button
+                    sx={{ maxWidth: "200px" }}
+                    variant="outlined"
+                    fullWidth
+                    onClick={handleCloseModal}
+                  >
+                    {t("No")}
+                  </Button>
+                  <Button
+                    sx={{ maxWidth: "200px" }}
+                    fullWidth
+                    variant="contained"
+                    onClick={() => handleYes(selectedLanguage)}
+                  >
+                    {t("Yes")}
+                  </Button>
+                </CustomStackFullWidth>
+              </Grid>
+            </Grid>
+          </CustomStackFullWidth>
         </CustomPaperBigCard>
       </CustomModal>
     </>

@@ -66,13 +66,9 @@ export default function ModeSwitcherModal({
       />
       <Box sx={{ p: { xs: 1.5, sm: 3 } }}>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
-          {t("Choose how you want to buy. Your selected location is kept.")}
+          {t("Your location is kept.")}
         </Typography>
-        {isFetching && !data ? (
-          <Box role="status" sx={{ p: 3, textAlign: "center" }}>
-            <CircularProgress size={28} aria-label={t("Loading markets")} />
-          </Box>
-        ) : isError ? (
+        {isError ? (
           <Alert
             severity="error"
             action={<Button onClick={() => refetch()}>{t("Retry")}</Button>}
@@ -81,6 +77,8 @@ export default function ModeSwitcherModal({
           </Alert>
         ) : (
           <MarketChoices
+            compact
+            loading={isFetching && !data}
             modules={availableModules || []}
             onSelect={select}
             onNavigate={close}

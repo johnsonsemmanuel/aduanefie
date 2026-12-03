@@ -76,7 +76,10 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
                   mb: 2,
                 }}
               >
-                <DollarSignHighlighter theme={theme} text={title} />
+                <DollarSignHighlighter
+                  theme={theme}
+                  text={t(title.replace(/\$/g, ""))}
+                />
               </Typography>
               <Typography
                 component="p"
@@ -87,7 +90,7 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
                   maxWidth: 660,
                 }}
               >
-                {description}
+                {t(description)}
               </Typography>
             </Box>
             <Box

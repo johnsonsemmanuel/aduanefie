@@ -1,3 +1,4 @@
+import MarketIllustration from "./MarketIllustration";
 import Link from "next/link";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -8,6 +9,8 @@ export default function MarketChoices({
   onSelect,
   onNavigate,
   selectedModule,
+  loading = false,
+  compact = false,
 }) {
   const { t } = useTranslation();
   const groups = groupMarketplaceModules(modules);
@@ -20,21 +23,25 @@ export default function MarketChoices({
       }}
     >
       {groups.map((group) => {
-        const unavailable = onSelect && !group.href && !group.module;
+        const unavailable =
+          !loading && onSelect && !group.href && !group.module;
         const selected =
           group.module &&
           String(group.module.id) === String(selectedModule?.id);
         const primaryProps = group.href
           ? { component: Link, href: group.href, onClick: onNavigate }
           : onSelect
-          ? { onClick: () => onSelect(group.module), disabled: unavailable }
+          ? {
+              onClick: () => onSelect(group.module),
+              disabled: loading || unavailable,
+            }
           : { component: Link, href: `/home?module=${group.moduleId}` };
         return (
           <Stack
             key={group.key}
-            spacing={1.5}
+            spacing={compact ? 1 : 1.5}
             sx={{
-              p: 2.5,
+              p: compact ? 1.5 : 2.5,
               border: "1px solid",
               borderColor: selected ? "primary.main" : "divider",
               borderRadius: 2,
@@ -42,19 +49,36 @@ export default function MarketChoices({
               minWidth: 0,
             }}
           >
-            <Typography
-              component="h3"
-              variant="h6"
-              sx={{ fontWeight: 700, lineHeight: 1.3 }}
+            <Stack
+              direction="row"
+              spacing={1.5}
+              alignItems="center"
+              sx={{ flex: 1 }}
             >
-              {t(group.title)}
-            </Typography>
-            <Typography
-              color="text.secondary"
-              sx={{ flex: 1, fontSize: 15, lineHeight: 1.6 }}
-            >
-              {t(group.description)}
-            </Typography>
+              <MarketIllustration
+                market={group.key}
+                src={group.module?.icon_full_url}
+                loading={loading && !group.href}
+              />
+              <Box>
+                <Typography
+                  component="h3"
+                  sx={{
+                    fontSize: compact ? 18 : 20,
+                    fontWeight: 700,
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {t(group.title)}
+                </Typography>
+                <Typography
+                  color="text.secondary"
+                  sx={{ mt: 0.5, fontSize: 14, lineHeight: 1.5 }}
+                >
+                  {t(group.description)}
+                </Typography>
+              </Box>
+            </Stack>
             <Button
               {...primaryProps}
               variant={group.href ? "outlined" : "contained"}
@@ -78,8 +102,8 @@ export default function MarketChoices({
                 >
                   {t(
                     group.key === "bulk"
-                      ? "Freight & delivery"
-                      : "Farm supplies & services"
+                      ? "Equipment & logistics"
+                      : "Inputs & services"
                   )}
                 </Box>
                 <Stack>

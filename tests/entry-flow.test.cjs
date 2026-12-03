@@ -155,8 +155,8 @@ test('six legacy catalogues consolidate into three markets without losing suppor
   assert.equal(result.map(g => g.title).join(','), 'Nearby Market,Bulk,Cross Border');
   assert.equal(result[0].module.id, 1);
   assert.equal(result[1].module.id, 2);
-  assert.equal(result[0].supportingModules.map(m => m.id).join(','), '4,5,6');
-  assert.equal(result[1].supportingModules.map(m => m.id).join(','), '7');
+  assert.equal(result[0].supportingModules.map(m => m.id).join(','), '5,6');
+  assert.equal(result[1].supportingModules.map(m => m.id).join(','), '4,7');
   assert.equal(result[2].href, '/trade');
   assert.equal(input.length, 6);
 });
@@ -164,7 +164,7 @@ test('unavailable markets never substitute an unrelated catalogue', () => {
   const result = groups.groupMarketplaceModules([{ id: 4, module_type: 'ecommerce' }]);
   assert.equal(result[0].module, undefined);
   assert.equal(result[1].module, undefined);
-  assert.equal(result[0].supportingModules[0].id, 4);
+  assert.equal(result[1].supportingModules[0].id, 4);
 });
 test('zone availability handles stored string IDs and numeric backend IDs consistently', () => {
   const zones = load('src/components/module-select/moduleZone.js', {
@@ -228,4 +228,30 @@ test('recommendations isolate customer and location caches', () => {
 });
 test('recommendations accept the standard API response envelope', async () => {
   assert.equal((await recommendationQuery().fetch()).items[0].id,42);
+});
+
+const discovery = load('src/utils/discoveryItems.js');
+test('discovery removes featured and repeated IDs while retaining distinct pack listings', () => {
+  const result = discovery.uniqueDiscoveryItems([{id:1},{id:2},{id:'2'},{id:3}], [{id:'1'}]);
+  assert.equal(result.map(x=>x.id).join(','),'2,3');
+});
+const localeSelection = load('src/utils/localeSelection.js');
+test('language labels resolve the selected country and support language-only choices', () => {
+  const options = [{languageCode:'en',languageName:'English'},{languageCode:'fr',languageName:'Français'},{languageCode:'en',countryCode:'GH',languageName:'English (Ghana)'},{languageCode:'en',countryCode:'NG',languageName:'English (Nigeria)'}];
+  assert.equal(localeSelection.resolveLanguageOption(options,'en','NG').languageName,'English (Nigeria)');
+  assert.equal(localeSelection.resolveLanguageOption(options,'fr','NG').countryCode,undefined);
+});
+test('French marketplace strings cover the complete exported core-flow catalogue', () => {
+  const en = JSON.parse(fs.readFileSync('src/language/marketplace/en.json'));
+  const fr = JSON.parse(fs.readFileSync('src/language/marketplace/fr.json'));
+  assert.equal(Object.keys(en).every(key => typeof fr[key] === 'string' && fr[key].length > 0),true);
+});
+
+test('language-only preferences never request country/location writes', () => {
+  const french = localeSelection.localePreferenceChange({languageCode:'fr'},'GH');
+  assert.equal(french.changeCountry,false);
+  assert.equal(french.country,'GH');
+  const nigeria = localeSelection.localePreferenceChange({languageCode:'en',countryCode:'NG'},'GH');
+  assert.equal(nigeria.changeCountry,true);
+  assert.equal(nigeria.country,'NG');
 });

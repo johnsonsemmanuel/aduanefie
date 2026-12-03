@@ -1,3 +1,4 @@
+import { getActiveCountry } from "helper-functions/marketZone";
 import MainApi from "../../MainApi";
 import { data_limit, moduleList, popular_items } from "../../ApiRoutes";
 import { useQuery } from "react-query";
@@ -12,11 +13,24 @@ const getData = async (pageParams) => {
   return getApiCollection(data, "products");
 };
 
-export default function useGetPopularItemsNearby(pageParams) {
-  return useQuery(["popular-items-nearby",getModuleId()], () => getData(pageParams), {
-    enabled: true,
-    cacheTime: 300000,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    onError: onErrorResponse,
-  });
+export default function useGetPopularItemsNearby(pageParams, enabled = true) {
+  const zone =
+    typeof window !== "undefined" ? localStorage.getItem("zoneid") : null;
+  return useQuery(
+    [
+      "popular-items-nearby",
+      getModuleId(),
+      getActiveCountry(),
+      zone,
+      pageParams.offset,
+      pageParams.type,
+    ],
+    () => getData(pageParams),
+    {
+      enabled: enabled && Boolean(zone),
+      cacheTime: 300000,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      onError: onErrorResponse,
+    }
+  );
 }

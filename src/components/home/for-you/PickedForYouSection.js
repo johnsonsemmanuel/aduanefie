@@ -1,3 +1,5 @@
+import useGetPopularItemsNearby from "api-manage/hooks/react-query/useGetPopularItemsNearby";
+import { uniqueDiscoveryItems } from "utils/discoveryItems";
 import { Box, Button, Skeleton, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -9,7 +11,11 @@ import { getToken } from "helper-functions/getToken";
 export default function PickedForYouSection({ inset = false }) {
   const { t } = useTranslation();
   const { data, isLoading } = useGetForYouItems({ limit: 10, offset: 1 });
-  const items = data?.items ?? [];
+  const { data: popular } = useGetPopularItemsNearby(
+    { offset: 1, type: "all" },
+    false
+  );
+  const items = uniqueDiscoveryItems(data?.items, popular?.products);
   const personalized = Boolean(data?.personalized);
   if (!isLoading && !items.length) return null;
   return (

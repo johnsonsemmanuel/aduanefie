@@ -12,6 +12,8 @@ import ivoryCoastFlag from "./assets/ivory-coast.svg";
  * locale switch never sends an invalid locale such as "fr-TG" to the API.
  */
 export const languageList = [
+  { languageName: "English", languageCode: "en" },
+  { languageName: "Français", languageCode: "fr" },
   {
     languageName: "English (Ghana)",
     languageCode: "en",

@@ -37,7 +37,7 @@ const ProfileOrdersPage = ({ configData }) => {
           m.module_type === siteModuleParam ||
           String(m.id) === String(siteModuleParam),
       )) ||
-    modules?.[0];
+    modules?.find(module => String(module.id) === "1") || modules?.find(module => String(module.id) === "2") || modules?.[0];
   const activeModuleId = activeModule?.id ?? null;
 
   useEffect(() => {
