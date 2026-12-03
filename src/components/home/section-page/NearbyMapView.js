@@ -6,7 +6,12 @@ import useGetNearbyAggregationHubs from "api-manage/hooks/react-query/aggregatio
 
 const NearbyGoogleMap = dynamic(() => import("./NearbyGoogleMap"), {
   ssr: false,
-  loading: () => <Skeleton variant="rounded" height={320} />,
+  loading: () => (
+    <Skeleton
+      variant="rounded"
+      sx={{ width: "100%", height: "clamp(280px, 48dvh, 480px)" }}
+    />
+  ),
 });
 
 const toCoordinate = (value) => {
@@ -99,7 +104,7 @@ const NearbyMapView = ({ stores = [], items = [], locationKey }) => {
     );
   }
 
-  if (!apiKey) {
+  if (!apiKey?.trim()) {
     return (
       <Stack sx={{ px: { xs: "16px", md: 0 } }}>
         <Alert severity="info" icon={false}>
@@ -110,7 +115,12 @@ const NearbyMapView = ({ stores = [], items = [], locationKey }) => {
   }
 
   if (isLoading) {
-    return <Skeleton variant="rounded" height={320} />;
+    return (
+      <Skeleton
+        variant="rounded"
+        sx={{ width: "100%", height: "clamp(280px, 48dvh, 480px)" }}
+      />
+    );
   }
 
   if (isError) {

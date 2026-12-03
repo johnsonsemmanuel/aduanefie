@@ -258,6 +258,7 @@ const Pharmacy = ({ configData, routeSection }) => {
       overviewContent={overviewContent}
       sections={pharmacySections}
       routeSection={routeSection}
+      showSmartPicks
     />
   );
 };

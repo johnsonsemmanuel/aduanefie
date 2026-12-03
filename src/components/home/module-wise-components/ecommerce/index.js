@@ -282,6 +282,7 @@ const Shop = ({ configData, routeSection }) => {
       overviewContent={overviewContent}
       sections={ecommerceSections}
       routeSection={routeSection}
+      showSmartPicks
     />
   );
 };

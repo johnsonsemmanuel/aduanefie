@@ -15,7 +15,13 @@ import {
   OverlayView,
   MarkerF,
 } from "@react-google-maps/api";
-import { alpha, CircularProgress, IconButton, Typography } from "@mui/material";
+import {
+  Alert,
+  alpha,
+  CircularProgress,
+  IconButton,
+  Typography,
+} from "@mui/material";
 import { Stack } from "@mui/system";
 import { useTheme } from "@emotion/react";
 import CustomImageContainer from "../../CustomImageContainer";
@@ -27,8 +33,7 @@ import RemoveIcon from "@mui/icons-material/Remove";
 
 const containerStyle = {
   width: "100%",
-  height: "348px",
-  borderRadius: "10px",
+  borderRadius: "16px",
   boxShadow: "0px 4px 4px 0px rgba(0, 0, 0, 0.10) inset",
   border: "1px solid #EAEEF2",
 };
@@ -60,7 +65,6 @@ const MapComponent = (props) => {
   const {
     latitude,
     longitude,
-    isSmall,
     deliveryManLat,
     deliveryManLng,
     isStore,
@@ -87,11 +91,22 @@ const MapComponent = (props) => {
   const hasCenter = Number.isFinite(parsedLat) && Number.isFinite(parsedLng);
   const hasDeliveryMan =
     Number.isFinite(parsedDmLat) && Number.isFinite(parsedDmLng);
-  const center = hasCenter ? { lat: parsedLat, lng: parsedLng } : null;
-  const center1 = hasDeliveryMan
-    ? { lat: parsedDmLat, lng: parsedDmLng }
-    : null;
-  const mapCenter = center || center1 || { lat: 0, lng: 0 };
+  const center = useMemo(
+    () => (hasCenter ? { lat: parsedLat, lng: parsedLng } : null),
+    [hasCenter, parsedLat, parsedLng],
+  );
+  const center1 = useMemo(
+    () =>
+      hasDeliveryMan ? { lat: parsedDmLat, lng: parsedDmLng } : null,
+    [hasDeliveryMan, parsedDmLat, parsedDmLng],
+  );
+  const mapCenter = center || center1;
+  const mapContainerStyle = {
+    ...containerStyle,
+    height: isFooter
+      ? "clamp(200px, 30dvh, 280px)"
+      : "clamp(280px, 48dvh, 480px)",
+  };
   const startLocationName =
     receiver?.contact_person_name ||
     receiver?.contact_person ||
@@ -118,9 +133,10 @@ const MapComponent = (props) => {
     }),
     []
   );
-  const { isLoaded } = useJsApiLoader({
+  const mapApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY;
+  const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY,
+    googleMapsApiKey: mapApiKey || "",
   });
 
   const onLoad = useCallback(function callback(map) {
@@ -142,12 +158,13 @@ const MapComponent = (props) => {
   useEffect(() => {
     if (!state.map) return;
     if (state.map.getZoom() === undefined) {
-      state.map.setZoom(zoom);
+      state.map.setZoom(15);
     }
     state.map.setCenter(mapCenter);
-  }, [state.map, mapCenter.lat, mapCenter.lng]);
+  }, [state.map, mapCenter]);
 
-  const tryDirections = async () => {
+  const tryDirections = useCallback(async () => {
+    if (!isLoaded) return;
     if (
       !window.google ||
       !window.google.maps ||
@@ -166,8 +183,8 @@ const MapComponent = (props) => {
     for (const mode of modes) {
       try {
         const result = await directionsService.route({
-          origin: center,
-          destination: center1,
+          origin: { lat: parsedLat, lng: parsedLng },
+          destination: { lat: parsedDmLat, lng: parsedDmLng },
           travelMode: mode,
         });
         setDirectionsResponse(result);
@@ -178,12 +195,13 @@ const MapComponent = (props) => {
     }
 
     setDirectionsResponse(null); // or trigger Polyline fallback
-  };
+  }, [isLoaded, parsedLat, parsedLng, parsedDmLat, parsedDmLng]);
+
   useEffect(() => {
     if (hasCenter && hasDeliveryMan) {
-      tryDirections();
+      void tryDirections();
     }
-  }, [deliveryManLat, deliveryManLng, latitude, longitude]);
+  }, [hasCenter, hasDeliveryMan, tryDirections]);
 
   const handleZoomIn = () => {
     const current = state.map?.getZoom?.() ?? zoom;
@@ -199,8 +217,56 @@ const MapComponent = (props) => {
     setZoom(next);
   };
 
-  return isLoaded ? (
-    <Stack>
+  if (!mapApiKey?.trim()) {
+    return (
+      <Alert
+        severity="warning"
+        icon={false}
+        sx={{ minHeight: mapContainerStyle.height }}
+      >
+        Map view is unavailable right now.
+      </Alert>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Alert
+        severity="warning"
+        icon={false}
+        sx={{ minHeight: mapContainerStyle.height }}
+      >
+        The map could not be loaded. Please try again later.
+      </Alert>
+    );
+  }
+
+  if (!mapCenter) {
+    return (
+      <Alert
+        severity="info"
+        icon={false}
+        sx={{ minHeight: mapContainerStyle.height }}
+      >
+        Location details are not available yet.
+      </Alert>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <Stack
+        alignItems="center"
+        justifyContent="center"
+        sx={{ width: "100%", height: mapContainerStyle.height }}
+      >
+        <CircularProgress size={24} />
+      </Stack>
+    );
+  }
+
+  return (
+    <Stack sx={{ position: "relative", width: "100%" }}>
       <Stack
         position="absolute"
         zIndex={1}
@@ -237,7 +303,7 @@ const MapComponent = (props) => {
         </IconButton>
       </Stack>
       <GoogleMap
-        mapContainerStyle={containerStyle}
+        mapContainerStyle={mapContainerStyle}
         onLoad={onLoad}
         onUnmount={onUnmount}
         options={options}
@@ -484,8 +550,6 @@ const MapComponent = (props) => {
         )}
       </GoogleMap>
     </Stack>
-  ) : (
-    <></>
   );
 };
 

@@ -281,6 +281,7 @@ const FoodModule = (props) => {
       overviewContent={overviewContent}
       sections={foodSections}
       routeSection={routeSection}
+      showSmartPicks
     />
   );
 };

@@ -146,7 +146,7 @@ export const grayMapStyle = [
       "elementType": "geometry",
       "stylers": [
         {
-          "color": "#ff0000"
+          "color": "#E3E1DD"
         }
       ]
     },
@@ -173,7 +173,7 @@ export const grayMapStyle = [
       "elementType": "labels.text",
       "stylers": [
         {
-          "color": "#f5f5f5"
+          "color": "#5F5A50"
         }
       ]
     },

@@ -266,6 +266,7 @@ const Grocery = (props) => {
       overviewContent={overviewContent}
       sections={grocerySections}
       routeSection={routeSection}
+      showSmartPicks
     />
   );
 };

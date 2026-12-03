@@ -8,6 +8,7 @@ import React, {
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
 import {
   alpha,
+  Alert,
   CircularProgress,
   IconButton,
   Modal,
@@ -52,10 +53,13 @@ const GoogleMapComponent = ({
     typeof setIsModalExpand === "function"
       ? setIsModalExpand
       : setLocalExpanded;
+  const mapHeight = expanded
+    ? "100dvh"
+    : height ||
+      (isSmall ? "clamp(280px, 48dvh, 420px)" : "clamp(320px, 48dvh, 480px)");
   const containerStyle = {
     width: expanded ? "100vw" : "100%",
-    maxHeight: expanded ? "100dvh" : "50dvh",
-    height: expanded ? "100dvh" : height ? height : isSmall ? "350px" : "350px",
+    height: mapHeight,
     paddingBottom: "0px",
   };
   const mapRef = useRef(GoogleMap);
@@ -83,9 +87,10 @@ const GoogleMapComponent = ({
     [theme.palette.mode],
   );
 
-  const { isLoaded } = useJsApiLoader({
+  const mapApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY;
+  const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY,
+    googleMapsApiKey: mapApiKey || "",
   });
 
   const [isMounted, setIsMounted] = useState(false);
@@ -251,6 +256,38 @@ const GoogleMapComponent = ({
           {t(
             "No location selected yet. Search for a place or use your current location to choose one."
           )}
+        </Typography>
+      </Stack>
+    );
+  }
+
+  if (!mapApiKey?.trim()) {
+    return (
+      <Alert severity="warning" icon={false} sx={{ minHeight: mapHeight }}>
+        {t("Map preview is unavailable right now. You can still search for a location above.")}
+      </Alert>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Alert severity="warning" icon={false} sx={{ minHeight: mapHeight }}>
+        {t("The map could not be loaded. Check your connection or search for a location above.")}
+      </Alert>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <Stack
+        alignItems="center"
+        justifyContent="center"
+        spacing={1}
+        sx={{ width: "100%", height: mapHeight }}
+      >
+        <CircularProgress size={24} />
+        <Typography variant="body2" color="text.secondary">
+          {t("Loading map...")}
         </Typography>
       </Stack>
     );
@@ -440,25 +477,21 @@ const GoogleMapComponent = ({
   // (1300), *below* MapModal's 1600, so the fullscreen map was hidden behind a
   // white wrapper. Inline also keeps the map instance mounted (no remount →
   // no blank tiles). Other consumers keep the nested-Modal fullscreen.
-  return isLoaded ? (
-    expanded && !mapmodal ? (
-      <Modal open={expanded} onClose={() => setExpanded(false)}>
-        <Stack
-          sx={{
-            width: "100vw",
-            height: "100dvh",
-            backgroundColor: theme.palette.background.paper,
-            outline: "none",
-          }}
-        >
-          {MapContent}
-        </Stack>
-      </Modal>
-    ) : (
-      MapContent
-    )
+  return expanded && !mapmodal ? (
+    <Modal open={expanded} onClose={() => setExpanded(false)}>
+      <Stack
+        sx={{
+          width: "100vw",
+          height: "100dvh",
+          backgroundColor: theme.palette.background.paper,
+          outline: "none",
+        }}
+      >
+        {MapContent}
+      </Stack>
+    </Modal>
   ) : (
-    <></>
+    MapContent
   );
 };
 

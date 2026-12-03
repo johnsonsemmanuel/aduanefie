@@ -8,6 +8,9 @@ const NearbyViewToggle = ({ value, onChange, lowBandwidth, locationKey }) => {
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [canShowMap, setCanShowMap] = useState(false);
+  const hasMapApiKey = Boolean(
+    process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY?.trim(),
+  );
 
   useEffect(() => {
     setCanShowMap(
@@ -25,7 +28,7 @@ const NearbyViewToggle = ({ value, onChange, lowBandwidth, locationKey }) => {
 
   if (!mounted) return null;
 
-  const mapDisabled = lowBandwidth || !canShowMap;
+  const mapDisabled = lowBandwidth || !canShowMap || !hasMapApiKey;
 
   return (
     <Stack spacing={0.5} sx={{ px: { xs: "16px", md: 0 } }}>
@@ -52,6 +55,11 @@ const NearbyViewToggle = ({ value, onChange, lowBandwidth, locationKey }) => {
       {!lowBandwidth && !canShowMap && (
         <Typography variant="caption" color="text.secondary">
           {t("Turn on location to unlock map view.")}
+        </Typography>
+      )}
+      {!lowBandwidth && canShowMap && !hasMapApiKey && (
+        <Typography variant="caption" color="text.secondary">
+          {t("Map view is temporarily unavailable.")}
         </Typography>
       )}
     </Stack>

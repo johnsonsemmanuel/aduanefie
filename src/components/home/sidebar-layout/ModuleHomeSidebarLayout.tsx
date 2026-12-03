@@ -15,6 +15,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { useGetCategories } from "api-manage/hooks/react-query/all-category/all-categorys";
+import PickedForYouSection from "components/home/for-you/PickedForYouSection";
 import { useRouter } from "next/router";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,12 +35,14 @@ type Props = {
   overviewContent: React.ReactNode;
   sections?: SidebarSection[];
   routeSection?: string;
+  showSmartPicks?: boolean;
 };
 
 const ModuleHomeSidebarLayout = ({
   overviewContent,
   sections = [],
   routeSection,
+  showSmartPicks = false,
 }: Props) => {
   const router = useRouter();
   const theme = useTheme();
@@ -131,8 +134,16 @@ const ModuleHomeSidebarLayout = ({
   const activeSectionContent =
     activeSection_?.mobileContent ?? activeSection_?.content;
   const content = activeSectionContent ?? overviewContent;
+  const contentWithSmartPicks = showSmartPicks ? (
+    <>
+      {content}
+      <PickedForYouSection />
+    </>
+  ) : (
+    content
+  );
 
-  if (!isDesktop) return <>{content}</>;
+  if (!isDesktop) return contentWithSmartPicks;
 
   const itemSx = {
     borderRadius: "4px",
@@ -413,7 +424,7 @@ const ModuleHomeSidebarLayout = ({
           },
         }}
       >
-        {content}
+        {contentWithSmartPicks}
       </Box>
     </Box>
   );

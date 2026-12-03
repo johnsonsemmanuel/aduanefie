@@ -1,20 +1,57 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Box, Skeleton, Typography } from "@mui/material";
 import { GoogleMap, InfoWindow, Marker, useJsApiLoader } from "@react-google-maps/api";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { darkStyles, grayMapStyle } from "../../mapColor.js";
 
 const NearbyGoogleMap = ({ points, center }) => {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const mapApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY;
   const [selectedId, setSelectedId] = useState(null);
+  const [map, setMap] = useState(null);
   const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY,
+    googleMapsApiKey: mapApiKey || "",
   });
+  const mapOptions = useMemo(
+    () => ({
+      zoomControl: true,
+      streetViewControl: false,
+      mapTypeControl: false,
+      fullscreenControl: false,
+      styles: theme.palette.mode === "dark" ? darkStyles : grayMapStyle,
+    }),
+    [theme.palette.mode],
+  );
 
   const selected = useMemo(
     () => points.find((point) => point.id === selectedId) ?? null,
     [points, selectedId],
   );
+
+  useEffect(() => {
+    if (!map || !points.length || !window.google?.maps) return;
+
+    if (points.length === 1) {
+      map.setCenter({ lat: points[0].lat, lng: points[0].lng });
+      map.setZoom(14);
+      return;
+    }
+
+    const bounds = new window.google.maps.LatLngBounds();
+    points.forEach((point) => bounds.extend({ lat: point.lat, lng: point.lng }));
+    map.fitBounds(bounds, 48);
+  }, [map, points]);
+
+  if (!mapApiKey?.trim()) {
+    return (
+      <Alert severity="warning" icon={false}>
+        {t("Map view is unavailable right now. Use List view instead.")}
+      </Alert>
+    );
+  }
 
   if (loadError) {
     return (
@@ -25,20 +62,27 @@ const NearbyGoogleMap = ({ points, center }) => {
   }
 
   if (!isLoaded) {
-    return <Skeleton variant="rounded" height={320} />;
+    return (
+      <Skeleton
+        variant="rounded"
+        sx={{ width: "100%", height: "clamp(280px, 48dvh, 480px)" }}
+      />
+    );
   }
 
   return (
     <GoogleMap
-      mapContainerStyle={{ width: "100%", height: "320px", borderRadius: "10px" }}
+      mapContainerStyle={{
+        width: "100%",
+        height: "clamp(280px, 48dvh, 480px)",
+        borderRadius: "16px",
+        overflow: "hidden",
+      }}
       center={center}
       zoom={13}
-      options={{
-        zoomControl: true,
-        streetViewControl: false,
-        mapTypeControl: false,
-        fullscreenControl: false,
-      }}
+      onLoad={setMap}
+      onUnmount={() => setMap(null)}
+      options={mapOptions}
     >
       {points.map((point) => (
         <Marker
