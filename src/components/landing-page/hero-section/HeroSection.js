@@ -15,6 +15,8 @@ import HeroLocationForm from "./HeroLocationForm";
 import HeroTitleSection from "./HeroTitleSection";
 import DollarSignHighlighter from "components/DollarSignHighlighter";
 import MarketEntryActions from "../MarketEntryActions";
+import heroBackground from "../assets/hero_background.png";
+import bgPattern from "../assets/bg1.svg";
 
 const DynamicModuleSelection = dynamic(() =>
   import("./module-selection/ModuleSelectionRaw")
@@ -22,6 +24,7 @@ const DynamicModuleSelection = dynamic(() =>
 const HeroSection = ({ landingPageDataheroSection }) => {
   const theme = useTheme();
   const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
+  const isDark = theme.palette.mode === "dark";
   return (
     <CustomContainer>
       <CustomBoxFullWidth
@@ -29,7 +32,16 @@ const HeroSection = ({ landingPageDataheroSection }) => {
           marginTop: { xs: 2, sm: 3, md: 4 },
           borderRadius: "20px",
           position: "relative",
-          backgroundColor: theme.palette.primary.lite,
+          overflow: "hidden",
+          // Background photo + green gradient overlay. The overlay is tuned per
+          // mode so the centered text stays readable in both light and dark.
+          backgroundImage: `linear-gradient(${
+            isDark
+              ? "rgba(20, 28, 22, 0.82), rgba(20, 28, 22, 0.92)"
+              : "rgba(233, 241, 234, 0.82), rgba(233, 241, 234, 0.94)"
+          }), url(${heroBackground.src})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
           padding: { xs: "13px", md: "30px" },
           display: "flex",
           alignItems: {
@@ -38,6 +50,20 @@ const HeroSection = ({ landingPageDataheroSection }) => {
           },
         }}
       >
+        {/* Subtle pattern layer for depth, behind the content */}
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage: `url(${bgPattern.src})`,
+            backgroundSize: "220px",
+            backgroundRepeat: "repeat",
+            opacity: isDark ? 0.06 : 0.08,
+            pointerEvents: "none",
+            zIndex: 0,
+          }}
+        />
         <Box sx={{ position: "relative", zIndex: 1, width: "100%" }}>
           <CustomStackFullWidth spacing={2} sx={{ mb: 3, maxWidth: "780px", margin: "0 auto" }}>
 
