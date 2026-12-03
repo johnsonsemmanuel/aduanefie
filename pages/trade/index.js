@@ -142,7 +142,7 @@ const TradeHub = ({ configData, metaData }) => {
                 sx={{ mt: "6px", fontSize: "14px", color: "text.secondary" }}
               >
                 {t(
-                  "Post a bulk RFQ and receive quotes from verified farms and cooperatives, with Trade Assurance-backed shipments."
+                  "Submit a bulk sourcing request and receive supplier quotations. Accepting a quote does not create an order, payment, escrow, insurance, or delivery arrangement."
                 )}
               </Typography>
 

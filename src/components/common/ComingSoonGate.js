@@ -23,9 +23,6 @@ import LogoSide from "components/logo/LogoSide";
 import { CustomStackFullWidth } from "styled-components/CustomStyles.style";
 import MainApi from "api-manage/MainApi";
 
-const ACCESS_STORAGE_KEY = "aduanefie_early_access_unlocked";
-const ACCESS_COOKIE_NAME = "aduanefie_preview_access";
-
 const INTEREST_OPTIONS = [
   { value: "buyer", label: "Buyer / Bulk Shopper" },
   { value: "farmer_supplier", label: "Farmer / Produce Supplier" },
@@ -56,13 +53,30 @@ const ComingSoonGate = () => {
   const [accessError, setAccessError] = useState("");
 
   useEffect(() => {
-    setMounted(true);
-    try {
-      const saved = window.localStorage.getItem(ACCESS_STORAGE_KEY) === "true";
-      setUnlocked(saved);
-    } catch {
-      setUnlocked(false);
-    }
+    let active = true;
+    const restoreAccess = async () => {
+      try {
+        window.localStorage.removeItem("aduanefie_preview_token");
+      } catch {
+        // The HttpOnly cookie is the only preview credential.
+      }
+
+      let restored = false;
+      try {
+        const { data } = await MainApi.post("/api/v1/waitlist/verify-token");
+        restored = data?.unlocked === true;
+      } catch {
+        restored = false;
+      }
+      if (!active) return;
+      setUnlocked(restored);
+      setMounted(true);
+    };
+
+    restoreAccess();
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!mounted || unlocked) {
@@ -70,12 +84,6 @@ const ComingSoonGate = () => {
   }
 
   const markUnlocked = () => {
-    try {
-      window.localStorage.setItem(ACCESS_STORAGE_KEY, "true");
-      document.cookie = `${ACCESS_COOKIE_NAME}=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
-    } catch {
-      // Ignore storage errors; state still unlocks this session
-    }
     setUnlocked(true);
     toast.success(t("Platform preview unlocked"));
   };
@@ -135,10 +143,11 @@ const ComingSoonGate = () => {
     } catch (err) {
       if (err?.response?.status === 403 || err?.response?.status === 422) {
         setAccessError(err?.response?.data?.message || t("Invalid access code."));
-      } else if (trimmed === "0242") {
-        markUnlocked();
       } else {
-        setAccessError(t("Invalid access code."));
+        setAccessError(
+          err?.response?.data?.message ||
+            t("Could not verify access code right now. Please try again.")
+        );
       }
     } finally {
       setAccessChecking(false);

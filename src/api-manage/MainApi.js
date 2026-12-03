@@ -15,6 +15,7 @@ export const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(
 );
 const MainApi = axios.create({
   baseURL: baseUrl,
+  withCredentials: true,
 });
 MainApi.interceptors.request.use(function (config) {
   let zoneid = undefined;

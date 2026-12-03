@@ -29,6 +29,8 @@ import {
   useSubmitRfqQuote,
   useAcceptRfqQuote,
 } from "api-manage/hooks/react-query/trade/useTradeRfqs";
+import { useGetTradeBuyerAccess } from "api-manage/hooks/react-query/trade/useTradeAccess";
+import TradeBuyerAccessPanel from "components/trade/TradeBuyerAccessPanel";
 import CustomModal from "components/modal";
 import { TRADE_COUNTRIES, UNIT_OPTIONS } from "utils/tradeOptions";
 import { useGetAgroPrices } from "api-manage/hooks/react-query/trade/useGetAgroPrices";
@@ -97,6 +99,7 @@ const TradeRfqSection = () => {
   });
 
   const { data: rfqData, isLoading, isError: rfqError, refetch: refetchRfqs } = useGetTradeRfqs("all");
+  const tradeAccess = useGetTradeBuyerAccess();
   const { data: agroPriceData } = useGetAgroPrices();
   const matchedMarketPrice = findMatchingAgroPrice(form.commodity, agroPriceData?.prices || []);
   const { mutate: createRfq, isLoading: isSubmitting } = useCreateTradeRfq();
@@ -184,7 +187,7 @@ const TradeRfqSection = () => {
         {t("Cross-Border Request for Quotation (RFQ)")}
       </Typography>
       <Typography sx={{ color: "text.secondary", fontSize: "14px", mb: 3 }}>
-        {t("Post bulk agro sourcing requirements across ECOWAS & AfCFTA corridors and receive competitive quotes from verified farms with phytosanitary and Trade Assurance options.")}
+        {t("Submit bulk agro sourcing requirements and receive supplier quotations. Accepting a quote only records the selection; it does not create an order, payment, escrow, insurance, or delivery arrangement.")}
       </Typography>
 
       <Grid container spacing={3}>
@@ -198,10 +201,13 @@ const TradeRfqSection = () => {
               bgcolor: theme.palette.background.paper,
             }}
           >
-            <Typography sx={{ fontWeight: 700, fontSize: "16px", mb: 2 }}>
-              {t("Post a Bulk Sourcing RFQ")}
-            </Typography>
-            <Box component="form" onSubmit={handleSubmitRfq}>
+            {tradeAccess.data?.status === "approved" &&
+            tradeAccess.data?.can_create_rfqs ? (
+              <>
+                <Typography sx={{ fontWeight: 700, fontSize: "16px", mb: 2 }}>
+                  {t("Post a Bulk Sourcing RFQ")}
+                </Typography>
+                <Box component="form" onSubmit={handleSubmitRfq}>
               <Grid container spacing={1.5}>
                 <Grid item xs={12} sm={6}>
                   <TextField
@@ -390,7 +396,7 @@ const TradeRfqSection = () => {
                           onChange={(e) => setForm({ ...form, requires_insurance: e.target.checked })}
                         />
                       }
-                      label={<Typography sx={{ fontSize: "12.5px" }}>{t("Trade Assurance & Cargo Insurance")}</Typography>}
+                      label={<Typography sx={{ fontSize: "12.5px" }}>{t("Request cargo insurance information (not coverage)")}</Typography>}
                     />
                     <FormControlLabel
                       control={
@@ -400,7 +406,7 @@ const TradeRfqSection = () => {
                           onChange={(e) => setForm({ ...form, requires_phytosanitary: e.target.checked })}
                         />
                       }
-                      label={<Typography sx={{ fontSize: "12.5px" }}>{t("Phytosanitary & AfCFTA CoO")}</Typography>}
+                      label={<Typography sx={{ fontSize: "12.5px" }}>{t("Request phytosanitary / AfCFTA origin documents")}</Typography>}
                     />
                   </Stack>
                 </Grid>
@@ -416,7 +422,11 @@ const TradeRfqSection = () => {
                   </Button>
                 </Grid>
               </Grid>
-            </Box>
+                </Box>
+              </>
+            ) : (
+              <TradeBuyerAccessPanel />
+            )}
           </Paper>
         </Grid>
 
@@ -521,8 +531,10 @@ const TradeRfqSection = () => {
                               </Box>
 
                               {isAccepted ? (
-                                <Chip size="small" color="success" label={t("Awarded · Trade Assurance")} />
-                              ) : rfq.status !== "awarded" ? (
+                                <Chip size="small" color="success" label={t("Awarded")} />
+                              ) : rfq.status !== "awarded" &&
+                                tradeAccess.data?.status === "approved" &&
+                                tradeAccess.data?.can_create_rfqs ? (
                                 <Button
                                   size="small"
                                   variant="contained"
@@ -534,7 +546,7 @@ const TradeRfqSection = () => {
                                         onSuccess: (res) => {
                                           toast.success(
                                             res?.message ||
-                                              t("Quote accepted with Trade Assurance protection.")
+                                              t("Quote marked accepted. This does not create an order or protection.")
                                           );
                                         },
                                         onError: () => {

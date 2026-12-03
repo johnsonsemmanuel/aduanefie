@@ -8,8 +8,12 @@ export function middleware(request) {
   const { pathname, searchParams } = request.nextUrl;
   const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
 
-  // Consolidate legacy web.aduanefie.com and www.aduanefie.com onto aduanefie.com
-  if (host === "web.aduanefie.com" || host === "www.aduanefie.com") {
+  // Only forward the legacy web host. Do NOT redirect www -> apex here: the
+  // apex domain is also configured to redirect to www at the Vercel domain
+  // level, so an app-level www -> apex redirect creates an infinite loop
+  // (apex -> www -> apex). Host canonicalisation belongs to Vercel; this app
+  // must not enforce a second, opposing rule.
+  if (host === "web.aduanefie.com") {
     const canonicalUrl = new URL(
       `${pathname}${request.nextUrl.search}`,
       "https://aduanefie.com"

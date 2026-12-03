@@ -771,7 +771,7 @@ const TopDetails = (props) => {
                         doc,
                         body,
                         "h4",
-                        "2. Quality, Escrow & Transit Assurance Terms",
+                        "2. Quality & Payment Terms",
                         "margin-bottom:6px"
                       );
                       const terms = addEl(
@@ -782,9 +782,8 @@ const TopDetails = (props) => {
                         "font-size:13px"
                       );
                       [
-                        ["Quality Inspection:", ctr.terms?.quality_inspection],
-                        ["Escrow Release:", ctr.terms?.escrow_release],
-                        ["Transit Coverage:", ctr.terms?.transit_coverage],
+                        ["Quality Review:", ctr.terms?.quality_inspection],
+                        ["Payment & Delivery:", ctr.terms?.payment_and_delivery],
                       ].forEach(([label, text]) => {
                         const term = addEl(doc, terms, "li");
                         addEl(doc, term, "strong", label);
