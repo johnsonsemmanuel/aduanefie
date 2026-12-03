@@ -8,7 +8,7 @@
  * @returns {string} - The module slug or id
  */
 export const getModuleIdentifier = (moduleItem) => {
-  return moduleItem?.slug || moduleItem?.module_type || moduleItem?.id;
+  return moduleItem?.slug || moduleItem?.id;
 };
 
 /**

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import GpsFixedIcon from "@mui/icons-material/GpsFixed";
 import AllowLocationDialog from "./AllowLocationDialog";
+import { useTranslation } from "react-i18next";
 import { IconButton } from "@mui/material";
 import { isValidLocation } from "helper-functions/validLocation";
 
@@ -20,6 +21,7 @@ const UseCurrentLocation = ({
   onZoomRequest,
   getPosition,
 }) => {
+  const { t } = useTranslation();
   const [openLocation, setOpenLocation] = useState(false);
   const locationRequestPending = useRef(false);
 
@@ -69,7 +71,7 @@ const UseCurrentLocation = ({
       setLocationEnabled,
       setRerenderMap,
       zoneId,
-    ],
+    ]
   );
 
   // The map button may be pressed before the browser has answered. Apply the
@@ -109,14 +111,15 @@ const UseCurrentLocation = ({
   return (
     <>
       <IconButton
+        aria-label={t("Use my current location")}
         disabled={isLoadingCurrentLocation}
         sx={{
           borderRadius: "50%",
           color: (theme) => theme.palette.primary.main,
           backgroundColor: "background.paper",
           boxShadow: "0px 4.48276px 11.2069px rgba(0, 0, 0, 0.1)",
-          width: { xs: "28px", md: "35px" },
-          height: { xs: "28px", md: "35px" },
+          width: 44,
+          height: 44,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

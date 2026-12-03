@@ -11,27 +11,20 @@ export const WrapperCurrentLocationPick = styled(Stack)(
     right: isXSmall ? 12 : 16,
     bottom: isXSmall ? 12 : 16,
     zIndex: 6,
-  }),
+  })
 );
 
 export const LocationView = styled(Stack)(({ theme }) => ({
   flexDirection: "row",
   alignItems: "center",
-  flex: "1 0",
-  maxWidth: "800px",
-  width: "97%",
-  background: theme.palette.neutral[100],
-  color: theme.palette.neutral[1000],
-  top: "15%",
-  height: "48px",
+  gap: 8,
+  width: "100%",
+  minHeight: 48,
   padding: "8px",
-  position: "absolute",
-  [theme.breakpoints.down("md")]: {
-    top: "22%",
-  },
-  [theme.breakpoints.down("sm")]: {
-    top: "32%",
-  },
+  marginBottom: 8,
+  background: theme.palette.background.paper,
+  color: theme.palette.text.primary,
+  position: "relative",
 }));
 
 // Rounded, clipped viewport for the Google map. `overflow: hidden` keeps the
@@ -89,8 +82,8 @@ export const PrimaryButton = styled(Button)(
       color: alpha(theme.palette.primary.contrastText, 0.7),
       backgroundColor: alpha(
         backgroundcolor ? backgroundcolor : theme.palette.primary.main,
-        0.5,
+        0.5
       ),
     },
-  }),
+  })
 );

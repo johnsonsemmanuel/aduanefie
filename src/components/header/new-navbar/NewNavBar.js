@@ -1,3 +1,7 @@
+import {
+  groupMarketplaceModules,
+  getMarketGroup,
+} from "utils/marketplaceGroups";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import {
   Avatar,
@@ -300,7 +304,7 @@ const NewNavBar = ({ configData }) => {
     const matched = modules.find(
       (m) =>
         String(m?.slug) === String(urlModuleParam) ||
-        String(m?.id) === String(urlModuleParam),
+        String(m?.id) === String(urlModuleParam)
     );
     if (!matched) return;
     const current = selectedModule?.slug || selectedModule?.id;
@@ -349,7 +353,10 @@ const NewNavBar = ({ configData }) => {
   const prevModuleTypeRef = useRef(moduleType);
   useEffect(() => {
     if (moduleType) {
-      if (prevModuleTypeRef.current && prevModuleTypeRef.current !== moduleType) {
+      if (
+        prevModuleTypeRef.current &&
+        prevModuleTypeRef.current !== moduleType
+      ) {
         dispatch(clearCartGroups());
       }
       prevModuleTypeRef.current = moduleType;
@@ -607,7 +614,15 @@ const NewNavBar = ({ configData }) => {
 
       {/* Active Mode Switcher - shared with the mobile and compact headers */}
       <ModeSwitcherTrigger variant="desktop" />
-      <Button component="a" href="/live" aria-current={isLiveRoute(router.pathname) ? "page" : undefined} variant={isLiveRoute(router.pathname) ? "outlined" : "text"} sx={{ flexShrink: 0, mx: 1 }}>{t("Live")}</Button>
+      <Button
+        component="a"
+        href="/live"
+        aria-current={isLiveRoute(router.pathname) ? "page" : undefined}
+        variant={isLiveRoute(router.pathname) ? "outlined" : "text"}
+        sx={{ flexShrink: 0, mx: 1 }}
+      >
+        {t("Live")}
+      </Button>
 
       {/* Search: grows to fill space, 24px from icons */}
       <Box
@@ -683,7 +698,7 @@ const NewNavBar = ({ configData }) => {
           query: { ...router.query, module: moduleIdentifier },
         },
         undefined,
-        { shallow: true },
+        { shallow: true }
       );
       return;
     }
@@ -712,15 +727,26 @@ const NewNavBar = ({ configData }) => {
               height: "56px",
             }}
           >
-            {modules.map((mod) => {
-              const isActive = mod.id === selectedModule?.id;
+            {groupMarketplaceModules(modules).map((group) => {
+              const mod = group.module;
+              const isActive =
+                !group.href && group.key === getMarketGroup(selectedModule);
               return (
                 <ModuleTab
-                  key={mod.id}
+                  component="button"
+                  type="button"
+                  key={group.key}
+                  disabled={!group.href && !mod}
+                  aria-pressed={isActive}
+                  sx={{ border: 0, minHeight: 44, fontFamily: "inherit" }}
                   active={isActive ? 1 : 0}
-                  onClick={() => handleModuleChange(mod)}
+                  onClick={() =>
+                    group.href
+                      ? router.push(group.href)
+                      : handleModuleChange(mod)
+                  }
                 >
-                  {mod.module_name}
+                  {t(group.title)}
                 </ModuleTab>
               );
             })}

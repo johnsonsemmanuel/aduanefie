@@ -67,3 +67,25 @@ Earlier notes about a collapsed location disclosure and its deferred first-view 
 Correction verification: final production build exit 0 and 14 regression checks pass. Browser checks at 320px, 390px and 1440px confirm the location input is visible without opening a disclosure and no horizontal page overflow. Both the welcome shopping action and Live farming action render `rgb(139, 159, 105)` (`#8B9F69`). The current dark-mode preview retains its existing mode and uses readable dark button text; the light-mode palette uses `#2B1F16` text on olive, approximately 5.54:1 contrast. Computed welcome font family is `"DM Sans", Rubik, "sans-serif"`; DM Sans is loaded. No geolocation permission was granted during verification.
 
 Correction evidence: `olive-location-mobile.jpg`, `olive-location-desktop.jpg`, `olive-live-mobile.jpg` in the workspace evidence folder. Refresh the local preview to replace previously loaded theme assets.
+
+## Three-market consolidation — 3 December 2026
+
+Customer entry points now share `MarketChoices` and `marketplaceGroups`: Nearby Market, Bulk, Cross Border. The welcome page, post-location chooser, mobile/desktop switcher and desktop module tabs use the same vocabulary. Location selection explicitly opens the chooser; the previous first-module auto-selection is removed.
+
+Verified live API inventory: module 1 Nearby Food Market (grocery), 2 Wholesale & Cross-Border Trade (grocery), 4 Farm Equipment (ecommerce), 5 Farm Inputs & Fertiliser (pharmacy), 6 Agro Services & Mechanization (service), 7 Agro Freight & Delivery (parcel). Equipment, inputs and services are grouped under Nearby; freight is under Bulk. Supporting catalogues are progressively disclosed inside those groups. Cross Border uses the existing `/trade` service route and accurately states approval requirements.
+
+This is a customer navigation consolidation. Backend module IDs, products, carts, orders and type-specific checkout rules remain intact. A physical database merger has not been performed: mixing pharmacy/ecommerce/service/parcel records into grocery would require explicit schema and checkout migration. The three choices do not imply that cross-border payment or fulfilment is complete.
+
+Location repairs:
+- Shared normalizers accept Google Places legacy predictions/result.geometry.location and modern suggestions/location. The live backend currently supplies the legacy format; the welcome autocomplete and coordinate extraction previously expected modern-only responses.
+- Zone comparison normalizes string/number IDs. An unavailable produce market is not silently replaced by equipment or another catalogue.
+- Draft map/hero zone changes do not overwrite confirmed localStorage zones until confirmation.
+- Map header reuses PanelHeader, with named 44px Close, GPS and fullscreen controls. Search and resolved address occupy normal layout space rather than overlapping the map. Confirmation remains available in fullscreen.
+- Out-of-area feedback is informational, rather than a red error-shaped button that closes the dialog.
+- Local `.env.development` and `.env.production` contain an empty public browser Maps key. Google displayed ApiProjectMapError. With no key, the shared map now shows a clear fallback while server-backed address search and confirmation remain usable. No billing change or key creation was performed.
+- The custom bright-green PNG map marker is replaced by a theme-colored LocationOn icon.
+- Module route identifiers prefer slug then ID, never module_type: modules 1 and 2 both use grocery and must not collapse into an ambiguous route.
+
+Verification: 20 regression tests pass, including market grouping, unavailable modules, string zone IDs, both Google response formats and distinct grocery route IDs. Browser walkthrough used the public Accra Mall address: welcome suggestions → Discover → three-market chooser; map address confirmation → same chooser; grouped supplies expand to all three original catalogues; Bulk arrives at `/home?module=2` with real listings. Desktop and 390×844 mobile views captured. Production build result recorded in release evidence after completion.
+
+Colors remain theme tokens based on olive #8B9F69, with readable contrast text. DM Sans remains unchanged. Quick-select cities remain removed. No customer orders, accounts, permissions or payments were created.

@@ -17,6 +17,8 @@ export const zoneWiseModule = (data) => {
   const currentZoneIds = getCurrentZoneIds();
   return filterOutRiderShareModules(data)?.filter((moduleItem) => {
     const zoneIds = moduleItem?.zones?.map((zone) => zone.id);
-    return currentZoneIds?.some((id) => zoneIds?.includes(id));
+    return currentZoneIds?.some((id) =>
+      zoneIds?.some((zoneId) => String(zoneId) === String(id))
+    );
   });
 };

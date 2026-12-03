@@ -142,3 +142,61 @@ test('single API failures show one readable message and expired sessions still c
   assert.deepEqual(routes, ['/home']);
   assert.equal(messages.length, 1);
 });
+
+const groups = load('src/utils/marketplaceGroups.js');
+test('six legacy catalogues consolidate into three markets without losing supporting IDs', () => {
+  const input = [
+    { id: 4, module_type: 'ecommerce' }, { id: 1, module_type: 'grocery' },
+    { id: 2, module_type: 'grocery' }, { id: 5, module_type: 'pharmacy' },
+    { id: 7, module_type: 'parcel' }, { id: 6, module_type: 'service' },
+  ];
+  const result = groups.groupMarketplaceModules(input);
+  assert.equal(result.map(g => g.title).join(','), 'Nearby Market,Bulk,Cross Border');
+  assert.equal(result[0].module.id, 1);
+  assert.equal(result[1].module.id, 2);
+  assert.equal(result[0].supportingModules.map(m => m.id).join(','), '4,5,6');
+  assert.equal(result[1].supportingModules.map(m => m.id).join(','), '7');
+  assert.equal(result[2].href, '/trade');
+  assert.equal(input.length, 6);
+});
+test('unavailable markets never substitute an unrelated catalogue', () => {
+  const result = groups.groupMarketplaceModules([{ id: 4, module_type: 'ecommerce' }]);
+  assert.equal(result[0].module, undefined);
+  assert.equal(result[1].module, undefined);
+  assert.equal(result[0].supportingModules[0].id, 4);
+});
+test('zone availability handles stored string IDs and numeric backend IDs consistently', () => {
+  const zones = load('src/components/module-select/moduleZone.js', {
+    'helper-functions/moduleFilter': { filterOutRiderShareModules: value => value || [] },
+  }, { window: {}, localStorage: { getItem: () => '["3"]' } });
+  assert.equal(zones.zoneWiseModule([{id:1,zones:[{id:3}]},{id:2,zones:[{id:4}]}]).map(m=>m.id).join(','), '1');
+});
+
+const placeDetails = load('src/utils/normalizePlaceDetails.js');
+test('both Google Places response formats resolve the same usable pin', () => {
+  for (const payload of [
+    { location: {latitude:5.62,longitude:-0.17} },
+    { result: {geometry: {location: {lat:5.62,lng:-0.17}}} },
+  ]) {
+    const result = placeDetails.normalizePlaceDetails(payload);
+    assert.equal(result.location.latitude, 5.62);
+    assert.equal(result.location.longitude, -0.17);
+  }
+  for (const payload of [{error:{}}, {}, {location:{latitude:null,longitude:null}}, {location:{latitude:100,longitude:0}}]) assert.equal(placeDetails.normalizePlaceDetails(payload),null);
+});
+
+const suggestions = load('src/utils/normalizePlaceSuggestions.js');
+test('welcome and map suggestions support both active API formats', () => {
+  const modern = suggestions.normalizePlaceSuggestions({suggestions:[{placePrediction:{placeId:'mall',structuredFormat:{mainText:{text:'Accra Mall'},secondaryText:{text:'Ghana'}}}}]});
+  const legacy = suggestions.normalizePlaceSuggestions({predictions:[{place_id:'mall',description:'Accra Mall, Ghana'}]});
+  assert.equal(modern[0].place_id,legacy[0].place_id);
+  assert.equal(modern[0].description,legacy[0].description);
+  assert.equal(suggestions.normalizePlaceSuggestions({}).length,0);
+});
+
+const moduleParams = load('src/utils/moduleParamManager.js');
+test('markets sharing a grocery type retain distinct route identifiers', () => {
+  assert.equal(moduleParams.getModuleIdentifier({id:1,module_type:'grocery'}),1);
+  assert.equal(moduleParams.getModuleIdentifier({id:2,module_type:'grocery'}),2);
+  assert.equal(moduleParams.getModuleIdentifier({id:2,slug:'bulk',module_type:'grocery'}),'bulk');
+});

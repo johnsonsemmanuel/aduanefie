@@ -1,5 +1,7 @@
+import { normalizePlaceSuggestions } from "utils/normalizePlaceSuggestions";
 import React, { memo, useEffect, useState } from "react";
 import {
+  Alert,
   Autocomplete,
   Backdrop,
   Button,
@@ -18,7 +20,7 @@ import {
 } from "./map.style";
 import { SearchLocationTextField } from "../landing-page/hero-section/HeroSection.style";
 import UseCurrentLocation from "./UseCurrentLocation";
-import CloseIcon from "@mui/icons-material/Close";
+import PanelHeader from "components/common/PanelHeader";
 import {
   CustomBoxFullWidth,
   CustomStackFullWidth,
@@ -116,28 +118,7 @@ const MapModal = ({
   });
 
   useEffect(() => {
-    if (!places) return;
-    // Support both API shapes - `suggestions` (Places Autocomplete v2)
-    // and `predictions` (legacy). Never leave `predictions` undefined or
-    // the Autocomplete crashes on `.map()`.
-    const list = Array.isArray(places?.suggestions)
-      ? places.suggestions.map((item) => ({
-          place_id: item?.placePrediction?.placeId,
-          description: `${
-            item?.placePrediction?.structuredFormat?.mainText?.text ?? ""
-          }${
-            item?.placePrediction?.structuredFormat?.secondaryText?.text
-              ? `, ${item.placePrediction.structuredFormat.secondaryText.text}`
-              : ""
-          }`,
-        }))
-      : Array.isArray(places?.predictions)
-      ? places.predictions.map((item) => ({
-          place_id: item?.place_id,
-          description: item?.description ?? "",
-        }))
-      : [];
-    setPredictions(list);
+    setPredictions(normalizePlaceSuggestions(places));
   }, [places]);
   const { data: geoCodeResults, refetch: refetchCurrentLocation } =
     useGetGeoCode(location, geoLocationEnable);
@@ -169,9 +150,6 @@ const MapModal = ({
     if (typeof window !== "undefined") {
       if (zoneData) {
         setZoneId(zoneData?.zone_id);
-        if (fromReceiver !== "1" && toparcel !== "1") {
-          localStorage.setItem("zoneid", zoneData?.zone_id);
-        }
       }
       if (!zoneData) {
         setZoneId(undefined);
@@ -182,11 +160,11 @@ const MapModal = ({
     setLoadingAuto(false);
   };
 
-  const { isLoading: isLoading2, data: placeDetails } = useGetPlaceDetails(
-    placeId,
-    placeDetailsEnabled,
-    successHandler
-  );
+  const {
+    isFetching: isLoading2,
+    data: placeDetails,
+    isError: placeDetailsError,
+  } = useGetPlaceDetails(placeId, placeDetailsEnabled, successHandler);
   //
 
   useEffect(() => {
@@ -253,12 +231,17 @@ const MapModal = ({
           geoCodeResults?.results?.[0]?.formatted_address
         );
         localStorage.setItem("currentLatLng", JSON.stringify(location));
+        document.cookie =
+          "aduanefie_location_set=1; path=/; max-age=31536000; SameSite=Lax";
       } else {
         toast.success(t("New location has been set."));
       }
 
       if (toparcel === "1") {
-        handleLocation(location, geoCodeResults?.results?.[0]?.formatted_address);
+        handleLocation(
+          location,
+          geoCodeResults?.results?.[0]?.formatted_address
+        );
         handleClose();
       } else {
         if (fromStore) {
@@ -283,10 +266,6 @@ const MapModal = ({
   };
 
   const handleCloseModuleModal = (item) => {
-    if (item) {
-      toast.success(t(module_select_success));
-      router.push("/home", undefined, { shallow: true });
-    }
     setOpenModuleSelection(false);
     handleClose?.();
   };
@@ -294,8 +273,10 @@ const MapModal = ({
   return (
     <>
       <Modal
-        open={open}
+        open={open && !openModuleSelection}
+        aria-labelledby="location-dialog-title"
         onClose={handleClose}
+        disableEnforceFocus={openModuleSelection}
         closeAfterTransition
         slots={{ backdrop: Backdrop }}
         slotProps={{
@@ -309,6 +290,9 @@ const MapModal = ({
         sx={{ zIndex: 1600 }}
       >
         <CustomBoxWrapper
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="location-dialog-title"
           expand={isModalExpand ? "true" : "false"}
           sx={{
             display: openModuleSelection ? "none" : "inherit",
@@ -328,55 +312,34 @@ const MapModal = ({
                   transform: "none",
                   m: 0,
                 }
-              : { position: "relative" }),
+              : {}),
+            maxHeight: "95dvh",
+            overflowY: "auto",
           }}
         >
-          <IconButton
-            onClick={handleClose}
-            sx={{ position: "absolute", top: 5, right: 8, zIndex: 999 }}
-          >
-            <CloseIcon sx={{ fontSize: { xs: "18px", md: "24px" } }} />
-          </IconButton>
+          <PanelHeader
+            title={t("Choose your location")}
+            titleId="location-dialog-title"
+            onClose={handleClose}
+          />
           <CustomStackFullWidth spacing={2}>
             <SimpleBar
               style={{
-                maxHeight: isModalExpand ? "100vh" : "65vh",
+                maxHeight: isModalExpand ? "70dvh" : "60dvh",
                 paddingRight: isModalExpand ? "0px" : "15px",
               }}
             >
-              {/* Header hidden in fullscreen - expanded view is just the map,
-                  search bar, and close button. */}
-              {!isModalExpand && (
-                <>
-                  <Typography
-                    fontSize={{ xs: "14px", md: "1rem" }}
-                    fontWeight={500}
-                  >
-                    {t("Pick Location")}
-                  </Typography>
-                  <Typography
-                    fontSize={{ xs: "12px", md: "14px" }}
-                    fontWeight={400}
-                    color={theme.palette.neutral[500]}
-                  >
-                    {t(
-                      "Sharing your location improves search accuracy and delivery estimates for smoother order delivery."
-                    )}
-                  </Typography>
-                </>
-              )}
+              <Typography color="text.secondary" sx={{ fontSize: 15, mb: 1.5 }}>
+                {t(
+                  "Search for an address, then adjust the pin to check delivery availability."
+                )}
+              </Typography>
               <CustomStackFullWidth
                 sx={{
-                  position: { xs: "relative", md: "absolute" },
-                  width: { xs: "100%", md: "90%" },
-                  // Fullscreen: float the search near the top edge over the map;
-                  // collapsed keeps the original 20% offset next to the header.
-                  top: { md: isModalExpand ? "16px" : "20%" },
-                  zIndex: 999,
-                  maxWidth: { xs: "100%", md: "600px" },
-                  right: { md: isModalExpand ? "60px" : "5%" },
-                  mt: { xs: 1, md: 0 },
-                  px: { xs: isModalExpand ? "12px" : 0, md: 0 },
+                  position: "relative",
+                  width: "100%",
+                  zIndex: 2,
+                  mb: 1.5,
                 }}
               >
                 {loadingAuto ? (
@@ -385,7 +348,7 @@ const MapModal = ({
                   <Autocomplete
                     fullWidth
                     freeSolo
-                    id="combo-box-demo"
+                    id="map-location-search"
                     getOptionLabel={(option) =>
                       typeof option === "string"
                         ? option
@@ -398,8 +361,9 @@ const MapModal = ({
                     onChange={(event, value) => {
                       if (value) {
                         if (typeof value === "string") {
+                          if (!predictions?.[0]) return;
                           setLoadingAuto(true);
-                          handleLocationSelection(predictions?.[0]);
+                          handleLocationSelection(predictions[0]);
                         } else {
                           handleLocationSelection(value);
                         }
@@ -436,11 +400,11 @@ const MapModal = ({
                           border: (theme) =>
                             `1px solid ${theme.palette.neutral[200]}`,
                           "& .MuiOutlinedInput-root": {
-                            height: "40px",
+                            minHeight: "48px",
                           },
                         }}
                         frommap="true"
-                        label={null}
+                        label={t("Search location")}
                         {...params}
                         placeholder={t("Search location")}
                         onChange={(event) => {
@@ -461,6 +425,13 @@ const MapModal = ({
                   />
                 )}
               </CustomStackFullWidth>
+              {placeDetailsError && (
+                <Alert severity="warning" sx={{ mb: 1 }}>
+                  {t(
+                    "This address could not be located. Please choose another search result."
+                  )}
+                </Alert>
+              )}
               <CustomBoxFullWidth
                 sx={{
                   mt: isModalExpand ? 0 : 1,
@@ -484,7 +455,9 @@ const MapModal = ({
                       <Typography variant="body2" color="text.secondary">
                         {isValidLocation(location)
                           ? t("Resolving the address for your selected pin...")
-                          : t("Search for a place or use your current location to choose a location.")}
+                          : t(
+                              "Search for a place or use your current location to choose a location."
+                            )}
                       </Typography>
                     )}
                   </LocationView>
@@ -523,7 +496,7 @@ const MapModal = ({
                 )}
                 <WrapperCurrentLocationPick
                   alignItems="center"
-                  isXsmall={isXSmall}
+                  isXSmall={isXSmall}
                   spacing={{ xs: 1, md: 2 }}
                 >
                   <ModalExtendShrink
@@ -553,7 +526,7 @@ const MapModal = ({
             </SimpleBar>
             {/* Footer actions hidden in fullscreen - the shrink control on the
                 map returns to the normal view to pick the location. */}
-            {!isModalExpand && (
+            {
               <CustomStackFullWidth
                 alignItems="center"
                 justifyContent="flex-end"
@@ -570,32 +543,18 @@ const MapModal = ({
                   sx={{
                     width: { xs: "100%", md: "auto" }, // 👈 full width only mobile
                     minWidth: { md: "150px" },
-                    backgroundColor: (theme) => theme.palette.neutral[300],
-                    color: (theme) => theme.palette.neutral[1000],
+                    minHeight: 44,
                   }}
                 >
                   {t("Cancel")}
                 </Button>
 
                 {errorLocation?.response?.data ? (
-                  <Button
-                    aria-label="picklocation"
-                    disabled={locationLoading}
-                    variant="contained"
-                    color="error"
-                    sx={{
-                      width: { xs: "100%", md: "auto" }, // 👈 full width only mobile
-                      minWidth: { md: "150px" },
-                    }}
-                    onClick={() => {
-                      if (zoneId) {
-                        localStorage.setItem("zoneid", zoneId);
-                      }
-                      handleClose();
-                    }}
-                  >
-                    {errorLocation?.response?.data?.errors[0]?.message}
-                  </Button>
+                  <Alert severity="warning" sx={{ width: "100%" }}>
+                    {t(
+                      "Delivery is unavailable at this location. Try another address or adjust the pin."
+                    )}
+                  </Alert>
                 ) : (
                   <>
                     {!isLoading &&
@@ -610,6 +569,7 @@ const MapModal = ({
                       )}
                     <Button
                       disabled={
+                        isLoading2 ||
                         isLoading ||
                         !isValidLocation(location) ||
                         !geoCodeResults?.results?.[0]?.formatted_address ||
@@ -618,16 +578,17 @@ const MapModal = ({
                       variant="contained"
                       sx={{
                         width: { xs: "100%", md: "auto" }, // 👈 full width only mobile
+                        minHeight: 44,
                         minWidth: { md: "150px" },
                       }}
                       onClick={() => handlePickLocationOnClick()}
                     >
-                      {t("Pick Locations")}
+                      {t(isLoading2 ? "Finding address…" : "Confirm location")}
                     </Button>
                   </>
                 )}
               </CustomStackFullWidth>
-            )}
+            }
           </CustomStackFullWidth>
         </CustomBoxWrapper>
       </Modal>
@@ -637,7 +598,6 @@ const MapModal = ({
           closeModal={handleCloseModuleModal}
           disableAutoFocus={disableAutoFocus}
           zoneId={zoneId}
-          autoSelect
         />
       )}
     </>

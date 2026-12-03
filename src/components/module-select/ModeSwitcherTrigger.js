@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 
 import { isModuleAgnosticRoute } from "utils/moduleRoutes";
+import { getMarketGroup, MARKET_GROUPS } from "utils/marketplaceGroups";
 import ModeSwitcherModal from "./ModeSwitcherModal";
 
 /**
@@ -32,23 +33,16 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
     selectedModule: state.utilsData.selectedModule,
   }));
 
-  if (!modules || modules.length <= 1 || isModuleAgnosticRoute(router.pathname)) return null;
+  if (!modules || modules.length <= 1 || isModuleAgnosticRoute(router.pathname))
+    return null;
 
   const getDisplayLabel = () => {
     if (!selectedModule) return t("Choose Mode");
-    const name = (selectedModule.module_name || "").toLowerCase();
-    if (String(selectedModule.id) === "2" || name.includes("wholesale")) {
-      return t("Buy in bulk");
-    }
-    if (
-      String(selectedModule.id) === "1" ||
-      name.includes("nearby") ||
-      name.includes("food market") ||
-      selectedModule.module_type === "grocery"
-    ) {
-      return t("Shop nearby");
-    }
-    return selectedModule.module_name;
+    return t(
+      MARKET_GROUPS.find(
+        (group) => group.key === getMarketGroup(selectedModule)
+      )?.title || "Nearby Market"
+    );
   };
 
   const moduleName = getDisplayLabel();
@@ -83,7 +77,11 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
           onClick={() => setOpen(true)}
           spacing={0.75}
           sx={{
-            border: 0, background: "transparent", font: "inherit", minHeight: 44, textAlign: "start",
+            border: 0,
+            background: "transparent",
+            font: "inherit",
+            minHeight: 44,
+            textAlign: "start",
             ml: "16px",
             pl: "16px",
             borderLeft: `1px solid ${theme.palette.divider}`,
@@ -99,7 +97,11 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
           {moduleIcon}
           <Typography
             noWrap
-            sx={{ fontSize: { xs: "12px", sm: "15px" }, fontWeight: 500, color: "inherit" }}
+            sx={{
+              fontSize: { xs: "12px", sm: "15px" },
+              fontWeight: 500,
+              color: "inherit",
+            }}
           >
             {moduleName}
           </Typography>
@@ -124,7 +126,11 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
           aria-label={t("Switch marketplace")}
           onClick={() => setOpen(true)}
           sx={{
-            border: 0, background: "transparent", font: "inherit", minHeight: 44, textAlign: "start",
+            border: 0,
+            background: "transparent",
+            font: "inherit",
+            minHeight: 44,
+            textAlign: "start",
             flexShrink: 0,
             maxWidth: "150px",
             px: "8px",
@@ -139,7 +145,10 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
           }}
         >
           {moduleIcon}
-          <Typography noWrap sx={{ fontSize: "12px", fontWeight: 600, color: "inherit" }}>
+          <Typography
+            noWrap
+            sx={{ fontSize: "12px", fontWeight: 600, color: "inherit" }}
+          >
             {moduleName}
           </Typography>
           <KeyboardArrowDownIcon sx={{ fontSize: "16px", flexShrink: 0 }} />
@@ -157,7 +166,11 @@ const ModeSwitcherTrigger = ({ variant = "mobile", sx }) => {
         aria-label={t("Switch marketplace")}
         onClick={() => setOpen(true)}
         sx={{
-          border: 0, background: "transparent", font: "inherit", minHeight: 44, textAlign: "start",
+          border: 0,
+          background: "transparent",
+          font: "inherit",
+          minHeight: 44,
+          textAlign: "start",
           flexShrink: 0,
           maxWidth: { xs: "120px", sm: "155px" },
           minWidth: 0,

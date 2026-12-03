@@ -17,7 +17,8 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { isValidLocation } from "helper-functions/validLocation";
-import pickMarker from "./assets/pick_marker.png";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import { useTranslation } from "react-i18next";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import { darkStyles, grayMapStyle } from "../mapColor.js";
@@ -68,7 +69,7 @@ const GoogleMapComponent = ({
       hasValidLocation
         ? { lat: Number(location.lat), lng: Number(location.lng) }
         : null,
-    [hasValidLocation, location?.lat, location?.lng],
+    [hasValidLocation, location?.lat, location?.lng]
   );
 
   const options = useMemo(
@@ -80,7 +81,7 @@ const GoogleMapComponent = ({
       disableDefaultUI: true,
       styles: theme.palette.mode === "dark" ? darkStyles : grayMapStyle,
     }),
-    [theme.palette.mode],
+    [theme.palette.mode]
   );
 
   const { isLoaded } = useJsApiLoader({
@@ -176,7 +177,10 @@ const GoogleMapComponent = ({
       const markerInsideNewZone =
         hasValidLocation &&
         bounds.contains(
-          new window.google.maps.LatLng(Number(location.lat), Number(location.lng))
+          new window.google.maps.LatLng(
+            Number(location.lat),
+            Number(location.lng)
+          )
         );
       if (!fromVendor || !markerInsideNewZone) {
         map.fitBounds(bounds);
@@ -399,20 +403,19 @@ const GoogleMapComponent = ({
         options={options}
       >
         {!locationLoading ? (
-          <img
-            src={pickMarker.src}
-            style={{
-              zIndex: 3,
+          <LocationOnIcon
+            aria-hidden="true"
+            sx={{
               position: "absolute",
-              marginTop: -63,
-              marginLeft: -32,
               left: "50%",
               top: "50%",
-              height: "60px",
-              width: "45px",
+              transform: "translate(-50%, -100%)",
+              fontSize: 52,
+              color: "primary.main",
+              filter: "drop-shadow(0 2px 2px rgba(0,0,0,.25))",
               pointerEvents: "none",
+              zIndex: 3,
             }}
-            alt="map"
           />
         ) : (
           <Stack
@@ -462,4 +465,34 @@ const GoogleMapComponent = ({
   );
 };
 
-export default GoogleMapComponent;
+export default function LocationMap(props) {
+  const { t } = useTranslation();
+  if (!process.env.NEXT_PUBLIC_GOOGLE_MAP_KEY) {
+    return (
+      <Stack
+        role="status"
+        alignItems="center"
+        justifyContent="center"
+        spacing={1.5}
+        sx={{
+          minHeight: 240,
+          p: 3,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 2,
+          bgcolor: "background.default",
+          textAlign: "center",
+        }}
+      >
+        <LocationOnIcon sx={{ color: "primary.main", fontSize: 44 }} />
+        <Typography fontWeight={600}>{t("Map preview unavailable")}</Typography>
+        <Typography color="text.secondary" sx={{ fontSize: 15, maxWidth: 400 }}>
+          {t(
+            "You can still search for an address above and confirm your location. Pin adjustment is temporarily unavailable."
+          )}
+        </Typography>
+      </Stack>
+    );
+  }
+  return <GoogleMapComponent {...props} />;
+}
