@@ -103,8 +103,8 @@ const FoodSectionPageWrapper = ({ sectionLabel, enableSearch = true, childHandle
       />
       <ModuleSectionPageWrapper
         sectionLabel={sectionLabel}
-        bannerTitle={FOOD_BANNER_TITLES[sectionLabel] ?? "Search Delicious Food"}
-        bannerSubtitle="Easy search to easy order & get fast delivery for your need."
+        bannerTitle={FOOD_BANNER_TITLES[sectionLabel] ?? "Find Food Near You"}
+        bannerSubtitle="Find what you need and order for delivery."
         searchComponent={
           enableSearch
             ? <SectionSearchBar placeholder={t("Search Here...")} />

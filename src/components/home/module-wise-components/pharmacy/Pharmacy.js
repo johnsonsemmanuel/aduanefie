@@ -133,7 +133,7 @@ const Pharmacy = ({ configData, routeSection }) => {
         >
           <QuickDeliverySection
             title={t("Fast Agro-Input Dispatch")}
-            subtitle={t("Get urgent fertilisers, seeds, and vet supplies from nearby agro-dealers.")}
+            subtitle={t("Get farm inputs quickly from nearby agro-dealers.")}
             cardVariant="withItems"
           />
         </CustomContainer>

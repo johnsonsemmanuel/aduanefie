@@ -132,7 +132,7 @@ const ServiceModule = () => {
                   variant="h4"
                   sx={{ fontWeight: 700, color: "#FAF8F5", mb: { xs: 0, sm: 1 }, fontSize: { xs: "1.15rem", md: "2rem" }, lineHeight: 1.25 }}
                 >
-                  {t("Book Field Teams, Tractors & Agronomists")}
+                  {t("Book Farm Services")}
                 </Typography>
                 <Typography
                   variant="body1"
@@ -143,7 +143,7 @@ const ServiceModule = () => {
                   }}
                 >
                   {t(
-                    "Schedule on-farm mechanization, spraying, land preparation, and soil testing."
+                    "Book tractors, spraying, soil testing and agronomy services."
                   )}
                 </Typography>
               </Box>

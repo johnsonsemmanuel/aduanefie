@@ -2,8 +2,8 @@ import ModuleSearchBanner from "../shared/ModuleSearchBanner";
 
 const EcommerceSearchBanner = (props) => (
   <ModuleSearchBanner
-    title="Shop Your Favorites Now"
-    subtitle="Browse thousands of products and get them delivered today."
+    title="Shop Everyday Essentials"
+    subtitle="Discover products from nearby sellers."
     {...props}
   />
 );

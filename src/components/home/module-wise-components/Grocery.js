@@ -173,7 +173,7 @@ const Grocery = (props) => {
         >
           <QuickDeliverySection
             title={t("Express Delivery")}
-            subtitle={t("Get fastest order from your nearby store")}
+            subtitle={t("Get your order quickly from a nearby store.")}
             cardVariant="withItems"
           />
         </CustomContainer>

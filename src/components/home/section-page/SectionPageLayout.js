@@ -562,7 +562,7 @@ const SectionPageLayout = ({
               : undefined
           }
           title={bannerTitle}
-          subtitle="Easy search to easy order & get fast delivery for your need."
+          subtitle="Find what you need and order for delivery."
           component={<SectionSearchBar placeholder={searchPlaceholder} />}
         />
       </Box>

@@ -80,6 +80,22 @@ export const french = {
   "Verify Name": "Vérifier le nom",
   "Verified Store": "Boutique vérifiée",
   "Store is closed. Try again later.": "La boutique est fermée. Réessayez plus tard.",
+  "Shop Fresh Essentials": "Achetez des produits frais et essentiels",
+  "Find fresh produce and daily essentials nearby.": "Trouvez des produits frais et essentiels près de chez vous.",
+  "Find Food Near You": "Trouvez des repas près de chez vous",
+  "Browse local favourites and order for delivery.": "Découvrez les spécialités locales et commandez en livraison.",
+  "Shop Farm Inputs": "Achetez des intrants agricoles",
+  "Seeds, fertilisers and animal health essentials from trusted sellers.": "Semences, engrais et produits essentiels pour la santé animale auprès de vendeurs de confiance.",
+  "Shop Everyday Essentials": "Achetez les essentiels du quotidien",
+  "Discover products from nearby sellers.": "Découvrez les produits des vendeurs à proximité.",
+  "Book Farm Services": "Réservez des services agricoles",
+  "Tractors, spraying, soil testing and irrigation services.": "Tracteurs, pulvérisation, analyse des sols et services d'irrigation.",
+  "Send a Parcel": "Envoyez un colis",
+  "Choose a destination and arrange delivery.": "Choisissez une destination et organisez la livraison.",
+  "Find what you need and order for delivery.": "Trouvez ce qu'il vous faut et commandez en livraison.",
+  "Book tractors, spraying, soil testing and agronomy services.": "Réservez des tracteurs, la pulvérisation, l'analyse des sols et des services d'agronomie.",
+  "Get farm inputs quickly from nearby agro-dealers.": "Obtenez rapidement des intrants agricoles auprès de vendeurs proches.",
+  "Get your order quickly from a nearby store.": "Recevez rapidement votre commande d'un magasin proche.",
 };
 
 export default french;

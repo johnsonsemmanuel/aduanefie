@@ -2,8 +2,8 @@ import ModuleSearchBanner from "../shared/ModuleSearchBanner";
 
 const GrocerySearchBanner = (props) => (
   <ModuleSearchBanner
-    title="Search Fresh Essentials Now"
-    subtitle="Quickly find fresh items and get them delivered to your door."
+    title="Shop Fresh Essentials"
+    subtitle="Find fresh produce and daily essentials nearby."
     {...props}
   />
 );

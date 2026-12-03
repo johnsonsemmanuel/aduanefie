@@ -16,7 +16,7 @@ const ModuleSearchBanner = ({
   zoneid,
   searchQuery,
   title = "Search",
-  subtitle = "Easy search to easy order & get fast delivery for your need.",
+  subtitle = "Find what you need and order for delivery.",
   component,
   maxWidth,
   isRental,

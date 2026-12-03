@@ -219,8 +219,8 @@ const Parcel = ({ configData }) => {
         <CustomContainer sx={{ mt: { md: "24px" } }}>
           <Box sx={{ display: { xs: "none", md: "block" } }}>
             <ModuleSearchBanner
-              title="Send  Fastest Parcel Delivery"
-              subtitle="Choose your delivery destination and enjoy fast, reliable parcel service."
+              title="Send a Parcel"
+              subtitle="Choose a destination and arrange delivery."
               component={<ParcelSearchPanel />}
             />
           </Box>

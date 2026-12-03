@@ -2,8 +2,8 @@ import ModuleSearchBanner from "components/home/module-wise-components/shared/Mo
 
 const ServiceSearchBanner = (props) => (
   <ModuleSearchBanner
-    title="Book Verified Agro Services & Mechanization"
-    subtitle="Find tractor hiring, spraying teams, soil testing, irrigation technicians, and agricultural contractors near your farm."
+    title="Book Farm Services"
+    subtitle="Tractors, spraying, soil testing and irrigation services."
     {...props}
   />
 );

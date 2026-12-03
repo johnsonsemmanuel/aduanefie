@@ -287,7 +287,7 @@ const CategoryPageContent = () => {
   const bannerTitle = currentCategoryName
     ? t("Search in {{name}}", { name: currentCategoryName })
     : moduleType === "food"
-    ? "Search Delicious Food"
+    ? "Find Food Near You"
     : moduleType === "pharmacy"
     ? "Search for Medicine"
     : moduleType === "ecommerce"
@@ -315,7 +315,7 @@ const CategoryPageContent = () => {
                 : undefined
             }
             title={bannerTitle}
-            subtitle="Easy search to easy order & get fast delivery for your need."
+            subtitle="Find what you need and order for delivery."
             component={<SectionSearchBar placeholder={searchPlaceholder} />}
           />
         </Box>

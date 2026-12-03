@@ -264,7 +264,7 @@ const TabbedSectionPage = ({ sectionType, defaultTab }) => {
   const bannerTitle =
     TABBED_BANNER_TITLES[moduleKey]?.[sectionType] ??
     (moduleType === "food"
-      ? "Search Delicious Food"
+      ? "Find Food Near You"
       : moduleType === "pharmacy"
       ? "Search for Medicine"
       : moduleType === "ecommerce"
@@ -311,7 +311,7 @@ const TabbedSectionPage = ({ sectionType, defaultTab }) => {
                 : undefined
             }
             title={bannerTitle}
-            subtitle="Easy search to easy order & get fast delivery for your need."
+            subtitle="Find what you need and order for delivery."
             component={<SectionSearchBar placeholder={searchPlaceholder} />}
           />
         </Box>
