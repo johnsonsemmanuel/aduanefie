@@ -1,7 +1,6 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import {
   alpha,
-  Chip,
   Grid,
   IconButton,
   Stack,
@@ -61,7 +60,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const [placeDescription, setPlaceDescription] = useState(undefined);
   const [placeDetailsEnabled, setPlaceDetailsEnabled] = useState(false);
   const [openModuleSelection, setOpenModuleSelection] = useState(false);
-  const [pickLocation, setPickLocation] = useState(false);
   const [isSelectedByGps, setIsSelectedByGps] = useState(false);
   const dispatch = useDispatch();
   const divId = useId();
@@ -249,32 +247,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
     }
     setOpenModuleSelection(false);
   };
-  const excludedDivRef = useRef(null);
-
-  useEffect(() => {
-    // Handle clicks outside of excludedDivRef
-    const handleClickOutside = (event) => {
-      if (
-        excludedDivRef.current &&
-        !excludedDivRef.current.contains(event.target)
-      ) {
-        setPickLocation(false);
-        // setClickedOutside(true);
-      }
-    };
-
-    // Add event listener to document
-    document.addEventListener("mousedown", handleClickOutside);
-
-    // Cleanup function to remove event listener
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [excludedDivRef]);
-
-  const handlePickLocation = (e) => {
-    setPickLocation((prev) => !prev);
-  };
   const lanDirection = getLanguage() ? getLanguage() : "ltr";
 
   return (
@@ -309,40 +281,26 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                   isRefetching={isRefetching}
                   handleOpen={handleOpen}
                 />
-                <HeroFormItem ref={excludedDivRef}>
-                  <Box
-                    sx={{
-                      
-                      // width: "100%",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      display: "flex",
-                      padding: {
-                        xs: "8px",
-                        sm: lanDirection === "rtl" ? "0rem" : "8px",
-                      },
-                      position: "relative",
-                      top: {
-                        xs: "6px",
-                        md: lanDirection === "rtl" ? "9px" : "2px"
-                      },
-                      cursor: "pointer",
-                      boxShadow:
-                        pickLocation && "0px 4px 4px 0px rgba(0, 0, 0, 0.10)",
-                      borderRadius: {
-                        xs: pickLocation ? "5px 5px 0 0" : "0px",
-                        sm: "0px",
-                      },
-                    }}
-                  >
+                <HeroFormItem
+                  sx={{
+                    top: "50%",
+                    right: lanDirection === "rtl" ? "auto" : 8,
+                    left: lanDirection === "rtl" ? 8 : "auto",
+                    transform: "translateY(-50%)",
+                    height: 40,
+                    margin: 0,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <CustomStackFullWidth
                       alignItems="center"
-                      justifyContent="space-between"
+                      justifyContent="center"
                       direction="row"
-                      gap="10px"
+                      gap="0"
                       sx={{
-
-                        color: !pickLocation && "primary.main",
+                        color: "primary.main",
                         "&:hover": {
                           color: "primary.main",
                         },
@@ -350,17 +308,21 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                     >
                       {!isSelectedByGps && (
 
-                        <GpsFixedIcon
+                        <IconButton
                           id="gps-locate-icon"
+                          type="button"
+                          aria-label={t("Use my current location")}
                           onClick={handleAgreeLocation}
+                          size="small"
                           sx={{
-                            fontSize: { xs: "20px", sm: "24px" },
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center"
+                            width: 40,
+                            height: 40,
+                            color: "primary.main",
+                            p: 0,
                           }}
-                        />
-
+                        >
+                          <GpsFixedIcon sx={{ fontSize: { xs: 20, sm: 22 } }} />
+                        </IconButton>
                       )}
 
                     </CustomStackFullWidth>
@@ -396,45 +358,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
             </Grid>
           </Grid>
         </CustomStackFullWidth>
-        <Stack
-          direction="row"
-          flexWrap="wrap"
-          alignItems="center"
-          justifyContent="center"
-          gap={0.75}
-          sx={{ mt: 1.5 }}
-        >
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
-            {t("Quick select:")}
-          </Typography>
-          {[
-            { label: "Accra", lat: 5.6037, lng: -0.187 },
-            { label: "Kumasi", lat: 6.6885, lng: -1.6244 },
-            { label: "Tamale", lat: 9.4008, lng: -0.8393 },
-            { label: "Takoradi", lat: 4.8986, lng: -1.7554 },
-          ].map((hub) => (
-            <Chip
-              key={hub.label}
-              size="small"
-              clickable
-              variant="outlined"
-              label={hub.label}
-              onClick={() => {
-                const coordsObj = { lat: hub.lat, lng: hub.lng };
-                setLocation(coordsObj);
-                setCurrentLocation(`${hub.label}, Ghana`);
-                setGeoLocationEnable(true);
-                setZoneIdEnabled(true);
-                localStorage.setItem("location", `${hub.label}, Ghana`);
-                localStorage.setItem("currentLatLng", JSON.stringify(coordsObj));
-                document.cookie = `aduanefie_location_set=1; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
-                onLocationSaved?.(`${hub.label}, Ghana`);
-                setOpenModuleSelection(true);
-              }}
-              sx={{ fontWeight: 600 }}
-            />
-          ))}
-        </Stack>
         {open && (
           <MapModal
             open={open}

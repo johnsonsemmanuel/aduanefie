@@ -53,6 +53,7 @@ const AppLinks = (props) => {
   const { t } = useTranslation();
   const showPlayStore = Number(landingPageData?.play_status) === 1 && Boolean(landingPageData?.play_store_link);
   const showAppStore = Number(landingPageData?.app_status) === 1 && Boolean(landingPageData?.app_store_link);
+  if (!showPlayStore && !showAppStore) return null;
 
   const googlePlay = () => (
     <CustomButton
@@ -84,7 +85,7 @@ const AppLinks = (props) => {
               lineHeight: { xs: "10px", sm: "13px", md: "10px" },
             }}
           >
-            {showPlayStore ? t("GET IT ON") : t("COMING SOON")}
+            {t("GET IT ON")}
           </Typography>
           <Typography
             sx={{
@@ -129,7 +130,7 @@ const AppLinks = (props) => {
               lineHeight: { xs: "10px", sm: "13px", md: "10px" },
             }}
           >
-            {showAppStore ? t("Download ON") : t("COMING SOON")}
+            {t("Download on")}
           </Typography>
           <Typography
             sx={{
@@ -152,8 +153,8 @@ const AppLinks = (props) => {
       gap={language_direction === "rtl" && "10px"}
       justifyContent={align}
     >
-      {googlePlay()}
-      {appleStore()}
+      {showPlayStore && googlePlay()}
+      {showAppStore && appleStore()}
     </Stack>
   );
 };
