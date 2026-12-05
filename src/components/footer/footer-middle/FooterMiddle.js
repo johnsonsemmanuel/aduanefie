@@ -50,6 +50,9 @@ const FooterMiddle = ({ configData, landingPageData }) => {
     play_status:
       landingPageData?.user_app_download_section?.download_user_app_links?.playstore_url_status,
   };
+  const hasAvailableAppStore =
+    (Number(appLinkData.play_status) === 1 && Boolean(appLinkData.play_store_link)) ||
+    (Number(appLinkData.app_status) === 1 && Boolean(appLinkData.app_store_link));
 
   const rawMarketLinks = configData?.footer_links?.markets || [
     { label: "Browse Farms", href: "/store/popular", active: true },
@@ -105,7 +108,7 @@ const FooterMiddle = ({ configData, landingPageData }) => {
           </Typography>
         </Stack>
 
-        <Stack gap="6px" alignItems="center" sx={{ width: "100%" }}>
+        {hasAvailableAppStore && <Stack gap="6px" alignItems="center" sx={{ width: "100%" }}>
           <Typography
             sx={{
               fontSize: "12px",
@@ -118,7 +121,7 @@ const FooterMiddle = ({ configData, landingPageData }) => {
             {t("Available on")}
           </Typography>
           <AppLinks landingPageData={appLinkData} />
-        </Stack>
+        </Stack>}
 
         <HorizontalDivider />
 
@@ -245,7 +248,7 @@ const FooterMiddle = ({ configData, landingPageData }) => {
               {landingPageData?.footer_section?.fixed_footer_description}
             </Typography>
           </Stack>
-          <Stack gap="8px">
+          {hasAvailableAppStore && <Stack gap="8px">
             <Typography
               sx={{
                 fontSize: "13px",
@@ -259,7 +262,7 @@ const FooterMiddle = ({ configData, landingPageData }) => {
               {t("Available on")}
             </Typography>
             <AppLinks landingPageData={appLinkData} align="flex-start" />
-          </Stack>
+          </Stack>}
         </Stack>
 
         <VerticalDivider />

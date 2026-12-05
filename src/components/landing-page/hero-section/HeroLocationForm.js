@@ -61,7 +61,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const [placeDescription, setPlaceDescription] = useState(undefined);
   const [placeDetailsEnabled, setPlaceDetailsEnabled] = useState(false);
   const [openModuleSelection, setOpenModuleSelection] = useState(false);
-  const [pickLocation, setPickLocation] = useState(false);
   const [isSelectedByGps, setIsSelectedByGps] = useState(false);
   const gpsRequested = useRef(false);
   const [gpsLoading, setGpsLoading] = useState(false);
@@ -270,32 +269,6 @@ const HeroLocationForm = ({ onLocationSaved }) => {
   const handleCloseModuleModal = (item) => {
     setOpenModuleSelection(false);
   };
-  const excludedDivRef = useRef(null);
-
-  useEffect(() => {
-    // Handle clicks outside of excludedDivRef
-    const handleClickOutside = (event) => {
-      if (
-        excludedDivRef.current &&
-        !excludedDivRef.current.contains(event.target)
-      ) {
-        setPickLocation(false);
-        // setClickedOutside(true);
-      }
-    };
-
-    // Add event listener to document
-    document.addEventListener("mousedown", handleClickOutside);
-
-    // Cleanup function to remove event listener
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [excludedDivRef]);
-
-  const handlePickLocation = (e) => {
-    setPickLocation((prev) => !prev);
-  };
   const lanDirection = getLanguage() ? getLanguage() : "ltr";
 
   return (
@@ -331,38 +304,26 @@ const HeroLocationForm = ({ onLocationSaved }) => {
                   isRefetching={isRefetching}
                   handleOpen={handleOpen}
                 />
-                <HeroFormItem ref={excludedDivRef}>
-                  <Box
-                    sx={{
-                      // width: "100%",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      display: "flex",
-                      padding: {
-                        xs: "8px",
-                        sm: lanDirection === "rtl" ? "0rem" : "8px",
-                      },
-                      position: "relative",
-                      top: {
-                        xs: "6px",
-                        md: lanDirection === "rtl" ? "9px" : "2px",
-                      },
-                      cursor: "pointer",
-                      boxShadow:
-                        pickLocation && "0px 4px 4px 0px rgba(0, 0, 0, 0.10)",
-                      borderRadius: {
-                        xs: pickLocation ? "5px 5px 0 0" : "0px",
-                        sm: "0px",
-                      },
-                    }}
-                  >
+                <HeroFormItem
+                  sx={{
+                    top: "50%",
+                    right: lanDirection === "rtl" ? "auto" : 8,
+                    left: lanDirection === "rtl" ? 8 : "auto",
+                    transform: "translateY(-50%)",
+                    height: 40,
+                    margin: 0,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <CustomStackFullWidth
                       alignItems="center"
-                      justifyContent="space-between"
+                      justifyContent="center"
                       direction="row"
-                      gap="10px"
+                      gap="0"
                       sx={{
-                        color: !pickLocation && "primary.main",
+                        color: "primary.main",
                         "&:hover": {
                           color: "primary.main",
                         },
