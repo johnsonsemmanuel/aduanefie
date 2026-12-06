@@ -55,7 +55,12 @@ const S = ({ children }) => children ?? null;
 const Grocery = (props) => {
   const { configData, routeSection } = props;
   const router = useRouter();
-  const token = getToken();
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => setHasMounted(true), []);
+  // The server cannot read the customer's localStorage token. Defer the
+  // authenticated-only order section until hydration has completed so SSR and
+  // the first browser render produce the same markup (prevents React #418).
+  const token = hasMounted ? getToken() : null;
   const [isVisited, setIsVisited] = useState(false);
   const [storeData, setStoreData] = React.useState([]);
   const { orderDetailsModalOpen, orderInformation } = useSelector(
