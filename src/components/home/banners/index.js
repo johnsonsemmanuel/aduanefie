@@ -319,11 +319,17 @@ const Banners = ({ feature }) => {
                           : "pointer",
                     }}
                   >
+                    {/* Single banners fill the storefront container. A fixed
+                        300px hint made Next serve a tiny thumbnail on desktop. */}
                     <NextImage
                       src={item?.image_full_url}
                       alt={item?.title}
                       fill
-                      sizes="(max-width: 600px) 100vw, 300px"
+                      sizes={
+                        bannersData.length === 1
+                          ? "(max-width: 600px) 90vw, (max-width: 1200px) 90vw, 1200px"
+                          : "(max-width: 600px) 90vw, (max-width: 1200px) 40vw, 400px"
+                      }
                       objectFit="fill"
                       borderRadius="16px"
                     />
