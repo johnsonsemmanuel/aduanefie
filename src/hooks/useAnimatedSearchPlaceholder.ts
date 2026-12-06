@@ -38,7 +38,8 @@ interface AnimatedSearchPlaceholder {
 
 const MODULE_NOUN_KEY: Partial<Record<ModuleType, string>> = {
   [ModuleTypes.FOOD]: "Food",
-  [ModuleTypes.GROCERY]: "Grocery",
+  // The Ghana catalogue is produce-led; the legacy module slug is still grocery.
+  [ModuleTypes.GROCERY]: "Produce",
   [ModuleTypes.PHARMACY]: "Medicine",
   [ModuleTypes.ECOMMERCE]: "Products",
   [ModuleTypes.PARCEL]: "Parcel",

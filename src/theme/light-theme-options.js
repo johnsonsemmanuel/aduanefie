@@ -35,12 +35,13 @@ const background = {
 const divider = "#E0D6BD";
 
 const primary = {
-  main: "#8B9F69",
+  // Use an accessible brand-olive shade for filled actions; keep the original olive as an accent.
+  main: "#53683F",
   deep: "#67513A",
   light: "#E8E0C6",
-  dark: "#4F3E2C",
+  dark: "#435432",
   semiLight: "#E8E0C6",
-  contrastText: "#2B1F16",
+  contrastText: "#FFFFFF",
   customType1: "#8B9F69",
   customType2: "#A3B585",
   customType3: "#C9D1B6",
@@ -49,12 +50,12 @@ const primary = {
   icon: "#8B9F69",
 };
 const moduleTheme = {
-  pharmacy: "#8B9F69",
-  ecommerce: "#8B9F69",
-  food: "#8B9F69",
-  parcel: "#8B9F69",
+  pharmacy: "#53683F",
+  ecommerce: "#53683F",
+  food: "#53683F",
+  parcel: "#53683F",
   service: "#67513A",
-  grocery: "#8B9F69",
+  grocery: "#53683F",
 };
 const horizontalCardBG = "#E8E0C6";
 
@@ -121,7 +122,7 @@ const text = {
 
 const footer = {
   inputButton: "#E8E0C6",
-  inputButtonHover: "#8B9F69",
+  inputButtonHover: "#53683F",
   bottom: "rgba(103, 81, 58, 0.3)",
   foodBottom: "#686B78",
   appDownloadButtonBg: "#1A1A1A",

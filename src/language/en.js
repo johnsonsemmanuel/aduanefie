@@ -830,6 +830,7 @@ export const english = {
   "Grid view": "Grid view",
   "Groceries": "Groceries",
   "Grocery": "Grocery",
+  "Produce": "Produce",
   "Guest": "Guest",
   "Halal": "Halal",
   "Happy Hour": "Happy Hour",

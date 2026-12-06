@@ -6,6 +6,7 @@ import marketplaceFrench from "./marketplace/fr.json";
  */
 export const french = {
   Home: "Accueil",
+  Produce: "Produits frais",
   Search: "Rechercher",
   Cart: "Panier",
   "Orders & Trips": "Commandes et trajets",

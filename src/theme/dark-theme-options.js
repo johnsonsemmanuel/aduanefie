@@ -18,7 +18,7 @@ const neutral = {
 };
 const moduleTheme = {
   pharmacy: "#31C0F5",
-  ecommerce: "#8B9F69",
+  ecommerce: "#53683F",
   food: "#EF7822",
   parcel: "#E8E0C6",
 };
@@ -43,11 +43,11 @@ const foodCardColor = neutral[800];
 const roundStackOne = "rgba(255, 255, 255, 0.04)";
 const roundStackTwo = "rgba(255, 255, 255, 0.06)";
 const primary = {
-  main: "#8B9F69",
+  main: "#53683F",
   light: "#C9D1B6",
-  dark: "#4F3E2C",
+  dark: "#435432",
   deep: "#67513A",
-  contrastText: neutral[900],
+  contrastText: "#FFFFFF",
   semiLight: "#E8E0C6",
   overLay: "#000000",
   customType2: "#8B9F69",
@@ -117,7 +117,7 @@ const text = {
 };
 const footer = {
   inputButton: "#E8E0C6",
-  inputButtonHover: "#8B9F69",
+  inputButtonHover: "#53683F",
   bottom: "rgba(103, 81, 58, 0.3)",
   foodBottom: "#686B78",
   appDownloadButtonBg: "#1A1A1A",
