@@ -1,4 +1,5 @@
 import { Alert, Box, Button, Grid, Stack } from "@mui/material";
+import Link from "next/link";
 import React, { useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import {
@@ -12,6 +13,7 @@ import { normalizeServiceStore, MOCK_SERVICES } from "components/home/module-wis
 import NewStoreCardSkeleton from "components/Shimmer/NewStoreCardSkeleton";
 import DotSpin from "../../DotSpin";
 import EmptySearchResults from "components/EmptySearchResults";
+import { getModuleId } from "helper-functions/getModuleId";
 
 const AllStores = (props) => {
   const {
@@ -22,6 +24,7 @@ const AllStores = (props) => {
   } = props;
 
   const { ref, inView } = useInView();
+  const canBrowseBulk = String(getModuleId()) === "1";
 
   const pageParams = {
     type: selectedFilterValue,
@@ -79,9 +82,23 @@ const AllStores = (props) => {
           <Grid item xs={12}>
             <Stack alignItems="center" spacing={0.5} sx={{ py: { xs: 3, md: 5 }, textAlign: "center" }}>
               <EmptySearchResults
-                text="No stores found for this location"
-                description="Try another delivery location using the location control above."
+                text={canBrowseBulk ? "No nearby stores found" : "No stores found for this location"}
+                description={
+                  canBrowseBulk
+                    ? "No nearby stores serve this delivery location. Browse bulk supply or choose another delivery location."
+                    : "Try another delivery location using the location control above."
+                }
               />
+              {canBrowseBulk && (
+                <Button
+                  component={Link}
+                  href="/home?module=2"
+                  variant="contained"
+                  sx={{ mt: 1, minHeight: 44, color: "primary.contrastText" }}
+                >
+                  Browse bulk supply
+                </Button>
+              )}
             </Stack>
           </Grid>
         )}
