@@ -251,7 +251,12 @@ CustomDocument.getInitialProps = async (ctx) => {
   // firing once per page view on every route - checkout included. The analytics
   // script ids change rarely, so memoise them for the life of the server
   // process (with a TTL) instead of paying an API round trip per request.
-  if (
+  if (process.env.NEXT_PUBLIC_PUBLIC_ACCESS_OPEN !== "true") {
+    // Analytics are only needed on the public storefront. The backend keeps
+    // this endpoint behind the private-preview gate, so avoid a doomed SSR
+    // request on every cold server render while the relaunch gate is closed.
+    analyticsConfig = {};
+  } else if (
     cachedAnalyticsConfig &&
     Date.now() - cachedAnalyticsAt < ANALYTICS_TTL_MS
   ) {
