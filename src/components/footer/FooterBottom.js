@@ -14,6 +14,10 @@ import {
 const FooterBottom = ({ configData }) => {
   const theme = useTheme();
   const router = useRouter();
+  const footerText = String(configData?.footer_text ?? "").replace(
+    /2021\s*[-–]\s*2025/g,
+    `2021–${new Date().getFullYear()}`,
+  );
 
   const handleClickToRoute = (href) => {
     router.push(href, undefined, { shallow: true });
@@ -167,7 +171,7 @@ const FooterBottom = ({ configData }) => {
                 px: "4px",
               }}
             >
-              {configData?.footer_text}
+              {footerText}
             </Typography>
           </Stack>
         </Stack>
@@ -208,7 +212,7 @@ const FooterBottom = ({ configData }) => {
                 minWidth: "200px",
               }}
             >
-              {configData?.footer_text}
+              {footerText}
             </Typography>
           </Stack>
 

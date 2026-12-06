@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Alert, Box, Button, Grid, Stack } from "@mui/material";
 import React, { useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import {
@@ -32,10 +32,12 @@ const AllStores = (props) => {
 
   const {
     data,
+    isError,
     isFetchingNextPage,
     isLoading,
     hasNextPage,
     fetchNextPage,
+    refetch,
   } = useGetStoresByFiltering(pageParams);
 
   const storeData = useMemo(
@@ -48,19 +50,40 @@ const AllStores = (props) => {
     if (lastPage?.total_size !== undefined) {
       setTotalDataCount(lastPage.total_size);
     }
-  }, [data]);
+  }, [data, setTotalDataCount]);
 
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [inView]);
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <CustomBoxFullWidth>
       <Grid container spacing={3}>
-        {storeData.length === 0 && !isLoading && (
-          <EmptySearchResults text="Stores not found!" />
+        {isError && !isLoading && (
+          <Grid item xs={12}>
+            <Alert
+              severity="error"
+              action={
+                <Button color="inherit" size="small" onClick={() => refetch()}>
+                  Retry
+                </Button>
+              }
+            >
+              We couldn’t load store listings. Please try again.
+            </Alert>
+          </Grid>
+        )}
+        {storeData.length === 0 && !isLoading && !isError && (
+          <Grid item xs={12}>
+            <Stack alignItems="center" spacing={0.5} sx={{ py: { xs: 3, md: 5 }, textAlign: "center" }}>
+              <EmptySearchResults
+                text="No stores found for this location"
+                description="Try another delivery location using the location control above."
+              />
+            </Stack>
+          </Grid>
         )}
         {storeData.length > 0 &&
           !isLoading &&

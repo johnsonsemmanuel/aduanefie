@@ -101,7 +101,7 @@ const NewBrandCard = ({ item }) => {
               whiteSpace: "nowrap",
             }}
           >
-            {t("In")} {item?.items_count} {t("stores")}
+            {item?.items_count} {t("Products")}
           </Typography>
         </Box>
       </Box>
@@ -151,6 +151,12 @@ const Brands = ({ viewAll }) => {
   const sliderRef = useRef();
   const tabScreen = useMediaQuery("(max-width: 991px)");
   const { brands: data } = useSelector((state) => state?.brands);
+  // The API returns the number of listed products for this module and zone.
+  // A brand with no matching products is not useful in the customer feed and
+  // previously appeared as a misleading “In 0 stores” card.
+  const availableBrands = (data ?? []).filter(
+    (item) => Number(item?.items_count) > 0,
+  );
   const { configData } = useSelector((state) => state?.configData);
 
   const dispatch = useDispatch();
@@ -296,14 +302,14 @@ const Brands = ({ viewAll }) => {
     ],
   };
 
-  if (!isLoading && !isFetching && (!data || data.length === 0)) return null;
+  if (!isLoading && !isFetching && availableBrands.length === 0) return null;
 
   return (
     <Box sx={{ py: "12px" }}>
       <SliderSectionHeader
         sliderRef={sliderRef}
         currentSlide={currentSlide}
-        totalSlides={data?.length ?? 0}
+        totalSlides={availableBrands.length}
         slidesToShow={9}
         sx={{ mb: "16px" }}
         heading={
@@ -335,7 +341,9 @@ const Brands = ({ viewAll }) => {
         >
           {isLoading || isFetching
             ? [...Array(9)].map((_, i) => <BrandShimmerCard key={i} />)
-            : data?.map((item) => <NewBrandCard key={item?.id} item={item} />)}
+            : availableBrands.map((item) => (
+                <NewBrandCard key={item?.id} item={item} />
+              ))}
         </Slider>
       </BrandSliderWrapper>
     </Box>

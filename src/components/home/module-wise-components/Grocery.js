@@ -1,5 +1,5 @@
 import { t } from "i18next";
-import { Stack, useMediaQuery } from "@mui/material";
+import { Box, Stack, useMediaQuery } from "@mui/material";
 import useGetNewArrivalStores from "api-manage/hooks/react-query/store/useGetNewArrivalStores";
 import { useGetVisitAgain } from "api-manage/hooks/react-query/useGetVisitAgain";
 import PaidAds from "components/home/paid-ads";
@@ -102,13 +102,15 @@ const Grocery = (props) => {
   const overviewContent = (
     <Stack gap={{ xs: "16px", lg: "32px" }}>
       <S>
-        <GrocerySearchBanner
-          zoneid={
-            typeof window !== "undefined"
-              ? localStorage.getItem("zoneid")
-              : undefined
-          }
-        />
+        <Box sx={{ "@media (min-width: 768px)": { display: "none" } }}>
+          <GrocerySearchBanner
+            zoneid={
+              typeof window !== "undefined"
+                ? localStorage.getItem("zoneid")
+                : undefined
+            }
+          />
+        </Box>
       </S>
 
       <S>

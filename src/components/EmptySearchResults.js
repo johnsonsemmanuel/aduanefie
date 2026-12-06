@@ -9,7 +9,7 @@ import NoStoresSvg from "./svg-components/NoStoresSvg";
 import NoRentalSvg from "components/svg-components/NoRentalSvg";
 
 const EmptySearchResults = (props) => {
-  const { isItems, isRental, text } = props;
+  const { isItems, isRental, text, description = SEARCH_NO_DATA_FOUND } = props;
   const { t } = useTranslation();
   return (
     <CustomStackFullWidth alignItems="center" justifyContent="center">
@@ -24,20 +24,23 @@ const EmptySearchResults = (props) => {
       >
         {t(text)}
       </Typography>
-      <Typography
-        sx={{
-          fontSize: "12px",
-          color: (theme) => theme.palette.customColor.textGray,
-        }}
-      >
-        {t(SEARCH_NO_DATA_FOUND)}
-      </Typography>
+      {description && (
+        <Typography
+          sx={{
+            fontSize: "12px",
+            color: (theme) => theme.palette.customColor.textGray,
+          }}
+        >
+          {t(description)}
+        </Typography>
+      )}
     </CustomStackFullWidth>
   );
 };
 
 EmptySearchResults.propTypes = {
   text: PropTypes.string.isRequired,
+  description: PropTypes.string,
 };
 
 export default EmptySearchResults;
