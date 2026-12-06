@@ -86,6 +86,12 @@ const FaqTabSection: React.FC<FaqTabSectionProps> = ({ faq_section, phone }) => 
         });
     }
 
+    const hasFaqContent = Boolean(
+        dynamicCustomerFaqs?.length ||
+        dynamicSellerFaqs?.length ||
+        dynamicDriverFaqs?.length
+    );
+
     // Get current FAQ list
     const getCurrentFaqs = () => {
         const tabType = tabs[activeTab]?.type;
@@ -111,7 +117,7 @@ const FaqTabSection: React.FC<FaqTabSectionProps> = ({ faq_section, phone }) => 
             <Box maxWidth="lg">
 
                 {/* Title */}
-                <Box textAlign="center" mb={3}>
+                <Box textAlign="center" mb={hasFaqContent ? 3 : 1}>
                     <Typography
                         variant="h2"
                         sx={{
@@ -125,7 +131,7 @@ const FaqTabSection: React.FC<FaqTabSectionProps> = ({ faq_section, phone }) => 
                 </Box>
 
                 {/* Dynamic Tabs */}
-                <Box sx={{ mb: 4, display: 'flex', justifyContent: 'center' }}>
+                {tabs.length > 0 && <Box sx={{ mb: 4, display: 'flex', justifyContent: 'center' }}>
                     <Box
                         sx={{
                             display: 'flex',
@@ -168,10 +174,10 @@ const FaqTabSection: React.FC<FaqTabSectionProps> = ({ faq_section, phone }) => 
                             </Box>
                         ))}
                     </Box>
-                </Box>
+                </Box>}
 
                 {/* FAQ List */}
-                <Box sx={{ maxWidth: '900px', mx: 'auto' }}>
+                {hasFaqContent && <Box sx={{ maxWidth: '900px', mx: 'auto' }}>
                     {getCurrentFaqs()?.map(faq => (
                         <Accordion
                             key={faq.id}
@@ -223,7 +229,7 @@ const FaqTabSection: React.FC<FaqTabSectionProps> = ({ faq_section, phone }) => 
                             </AccordionDetails>
                         </Accordion>
                     ))}
-                </Box>
+                </Box>}
 
                 {/* Contact Box */}
                 <Stack
@@ -234,7 +240,7 @@ const FaqTabSection: React.FC<FaqTabSectionProps> = ({ faq_section, phone }) => 
                     sx={{
                         maxWidth: '900px',
                         mx: 'auto',
-                        mt: '30px',
+                        mt: hasFaqContent ? '30px' : 0,
                         backgroundColor: theme.palette.neutral[200],
                         px: { xs: "12px", md: "20px" },
                         py: '15px',

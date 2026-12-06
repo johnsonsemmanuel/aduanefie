@@ -143,6 +143,7 @@ const HeroLocationForm = ({ onLocationSaved }) => {
     setLocation(undefined);
     setZoneIdEnabled(false);
     setPlaceDetailsEnabled(false);
+    onLocationSaved?.("", false);
     if (event.target.value) {
       setEnabled(true);
       setGeoLocationEnable(true);
@@ -258,7 +259,7 @@ const HeroLocationForm = ({ onLocationSaved }) => {
       //handleModalClose();
 
       toast.success(t("New location has been set."));
-      onLocationSaved?.(currentLocation);
+      onLocationSaved?.(currentLocation, true);
       setOpenModuleSelection(true);
     } else {
       toast.error(t("Location is required."), {
@@ -399,7 +400,7 @@ const HeroLocationForm = ({ onLocationSaved }) => {
               setCurrentLocation(address);
               setShowCurrentLocation(true);
               setZoneIdEnabled(true);
-              onLocationSaved?.(address);
+              onLocationSaved?.(address, false);
             }}
             disableAutoFocus
             userLocation={location}

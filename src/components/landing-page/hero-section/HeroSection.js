@@ -12,8 +12,23 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [currentAddress, setCurrentAddress] = useState("");
+  const [locationVerified, setLocationVerified] = useState(false);
   useEffect(() => {
-    setCurrentAddress(localStorage.getItem("location") || "");
+    const address = localStorage.getItem("location") || "";
+    const zoneId = localStorage.getItem("zoneid");
+    const locationWasVerified = document.cookie
+      .split(";")
+      .some((cookie) => cookie.trim() === "aduanefie_location_set=1");
+    setCurrentAddress(address);
+    setLocationVerified(
+      Boolean(
+        address &&
+          locationWasVerified &&
+          zoneId &&
+          zoneId !== "null" &&
+          zoneId !== "undefined"
+      )
+    );
   }, []);
   const title =
     content?.header_title && content.header_title !== "$Your e-Commerce!$"
@@ -51,7 +66,12 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
             <Box
               component="section"
               aria-labelledby="welcome-title"
-              sx={{ pt: { xs: 2, md: 1 }, pb: 1, maxWidth: 760 }}
+              sx={{
+                pt: { xs: 2, md: 1 },
+                pb: 1,
+                px: { xs: 2, md: 0 },
+                maxWidth: 760,
+              }}
             >
               <Typography
                 component="p"
@@ -129,7 +149,12 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
                   {t("Current location")}: {currentAddress}
                 </Typography>
               )}
-              <HeroLocationForm onLocationSaved={setCurrentAddress} />
+              <HeroLocationForm
+                onLocationSaved={(address, verified = false) => {
+                  setCurrentAddress(address);
+                  setLocationVerified(Boolean(address && verified));
+                }}
+              />
             </Box>
           </Box>
           <Box
@@ -168,7 +193,7 @@ export default function HeroSection({ landingPageDataheroSection: content }) {
           </Box>
         </Box>
       </Box>
-      <MarketEntryActions />
+      {locationVerified && <MarketEntryActions />}
     </CustomContainer>
   );
 }
