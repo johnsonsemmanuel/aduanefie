@@ -7,9 +7,12 @@ import { useGetForYouItems } from "api-manage/hooks/react-query/useGetForYouItem
 import NewProductCard from "components/cards/newCard/NewProductCard";
 import ProductGrid from "components/common/ProductGrid";
 import { getToken } from "helper-functions/getToken";
+import { useEffect, useState } from "react";
 
 export default function PickedForYouSection({ inset = false }) {
   const { t } = useTranslation();
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => setHasMounted(true), []);
   const { data, isLoading } = useGetForYouItems({ limit: 10, offset: 1 });
   const { data: popular } = useGetPopularItemsNearby(
     { offset: 1, type: "all" },
@@ -57,7 +60,7 @@ export default function PickedForYouSection({ inset = false }) {
             )}
           </Typography>
         </Box>
-        {getToken() && (
+        {hasMounted && getToken() && (
           <Button
             component={Link}
             href="/interest"

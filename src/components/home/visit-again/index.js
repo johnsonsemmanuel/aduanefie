@@ -69,7 +69,10 @@ const VisitAgainShimmerCard = () => {
 const VisitAgain = ({ configData, visitedStores, isVisited, isLoading }) => {
   const { t } = useTranslation();
   const theme = useTheme();
-  const token = getToken();
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => setHasMounted(true), []);
+  // Keep the first browser render aligned with SSR; auth is stored in localStorage.
+  const token = hasMounted ? getToken() : null;
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [currentSlide, setCurrentSlide] = useState(0);
   const sliderRef = useRef(null);
