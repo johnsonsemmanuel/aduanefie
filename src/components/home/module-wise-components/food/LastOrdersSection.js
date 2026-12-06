@@ -87,7 +87,7 @@ const SliderWrapper = styled(CustomBoxFullWidth)(({ theme }) => ({
 
 // ─── Main ──────────────────────────────────────────────────────────────────
 
-const LastOrdersSection = ({ title, store_id }) => {
+const LastOrdersSection = ({ title, store_id, maxAgeDays }) => {
   const theme = useTheme();
   const slider = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -105,7 +105,7 @@ const LastOrdersSection = ({ title, store_id }) => {
   const orders = useMemo(() => {
     if (!Array.isArray(data)) return [];
     const rawOrders = data;
-    return rawOrders.map((row) => {
+    const normalizedOrders = rawOrders.map((row) => {
       const isRentalTrip = row?.provider && Array.isArray(row?.trip_details);
       if (!isRentalTrip) return row;
       const tripDate = formatTripDate(row.created_at);
@@ -125,7 +125,21 @@ const LastOrdersSection = ({ title, store_id }) => {
         placedDate,
       };
     });
-  }, [data]);
+    if (!Number.isFinite(maxAgeDays) || maxAgeDays <= 0) {
+      return normalizedOrders;
+    }
+
+    const now = Date.now();
+    const cutoff = now - maxAgeDays * 24 * 60 * 60 * 1000;
+    return normalizedOrders.filter((order) => {
+      const createdAt = new Date(order?.created_at).getTime();
+      return (
+        Number.isFinite(createdAt) &&
+        createdAt >= cutoff &&
+        createdAt <= now
+      );
+    });
+  }, [data, maxAgeDays]);
 
   const { mutate: reorderMutate } = usePostReorder();
 

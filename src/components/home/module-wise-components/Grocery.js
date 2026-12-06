@@ -147,7 +147,7 @@ const Grocery = (props) => {
       {token ? (
         <S>
           <CustomContainer noMobilePadding={true}>
-            <LastOrdersSection />
+            <LastOrdersSection maxAgeDays={180} />
           </CustomContainer>
         </S>
       ) : null}
