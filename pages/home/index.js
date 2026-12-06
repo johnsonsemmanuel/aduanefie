@@ -28,9 +28,9 @@ const Home = ({ metaData, configData }) => {
   const selectedModule = useSelector(
     (state) => state.utilsData?.selectedModule,
   );
-  const [currentModuleType, setCurrentModuleType] = useState(
-    selectedModule?.module_type ?? null,
-  );
+  // Start from the same value on the server and the first client render;
+  // redux-persist may restore a different module immediately in the browser.
+  const [currentModuleType, setCurrentModuleType] = useState(null);
   useEffect(() => {
     setCurrentModuleType(selectedModule?.module_type ?? getCurrentModuleType() ?? null);
   }, [selectedModule?.module_type]);

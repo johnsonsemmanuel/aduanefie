@@ -12,9 +12,13 @@ import { CustomStackFullWidth } from "styled-components/CustomStyles.style";
 import useGetModule from "../../api-manage/hooks/react-query/useGetModule";
 import HomePageComponents from "../home/HomePageComponents";
 import { getModuleIdentifier, saveModuleParam } from "../../utils/moduleParamManager";
+import { useIsRehydrated } from "../../hooks/useIsRehydrated";
 
 const ModuleWiseLayout = ({ configData, landingPageData, routeSection, routeCategory }) => {
 	const [rerender, setRerender] = useState(false);
+	const [hasMounted, setHasMounted] = useState(false);
+	const isRehydrated = useIsRehydrated();
+	useEffect(() => setHasMounted(true), []);
 	const { selectedModule } = useSelector((state) => state.utilsData);
 	const { data, refetch, isError } = useGetModule();
 	const { t } = useTranslation();
@@ -68,7 +72,15 @@ const ModuleWiseLayout = ({ configData, landingPageData, routeSection, routeCate
 	};
 
   const requestedModule = router.query.module || router.query.module_id;
-  if (!selectedModule || (requestedModule && !matchesMarketplaceModule(requestedModule, selectedModule))) {
+	// Redux persistence may restore a module before React hydrates this route.
+	// Keep SSR and the first client tree on the same loading shell until both
+	// browser mount and persisted state are ready.
+	if (
+		!hasMounted ||
+		!isRehydrated ||
+		!selectedModule ||
+		(requestedModule && !matchesMarketplaceModule(requestedModule, selectedModule))
+	) {
     return <CustomContainer><Box sx={{ py: 3 }}>
       <Typography component="h1" sx={{ fontSize: 24, fontWeight: 700, mb: 2 }}>{t("Shop")}</Typography>
       {isError ? <Alert severity="error" action={<Button onClick={() => refetch()}>{t("Retry")}</Button>}>{t("We could not load this marketplace. Please try again.")}</Alert>
