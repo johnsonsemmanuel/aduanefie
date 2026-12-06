@@ -187,13 +187,10 @@ const MobileNavBar = ({ configData, location, setOpenSignIn }) => {
 
   const moduleTabsRef = useRef(null);
 
-  // CSS-driven collapse: a vanilla scroll listener toggles
-  // `html.mobile-nav-collapsed`; the slide-away itself is a pure CSS
-  // transform on AppBarStyle (see NavBar.style.js). Zero React re-renders
-  // during scroll or while animating.
-  // Disabled on section/category pages: the back+title bar must never
-  // slide away - it is the primary navigation anchor for that screen.
-  useScrollCollapseClass(undefined, { enabled: !isSectionPage });
+  // Keep the mobile header anchored while the page scrolls. Hiding its address
+  // and module rows on scroll made the welcome and marketplace chrome feel
+  // inconsistent beside the fixed bottom navigation.
+  useScrollCollapseClass(undefined, { enabled: false });
 
   // Measure the grey wrapper (address row + module tabs) so the CSS knows
   // exactly how far to slide the bar up, whatever the rows' real height is.
