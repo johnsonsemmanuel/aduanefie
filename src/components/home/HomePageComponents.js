@@ -14,6 +14,7 @@ import { ModuleTypes } from "helper-functions/moduleTypes";
 import { t } from "i18next";
 import { useRouter } from "next/router";
 import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -28,11 +29,19 @@ import PushNotificationLayout from "../PushNotificationLayout";
 import CustomModal from "../modal";
 import LastOrderReview from "./LastOrderReview";
 import SearchWithTitle from "./SearchWithTitle";
-import Grocery from "./module-wise-components/Grocery";
-import Shop from "./module-wise-components/ecommerce";
-import FoodModule from "./module-wise-components/food";
-import Parcel from "./module-wise-components/parcel/Index";
-import Pharmacy from "./module-wise-components/pharmacy/Pharmacy";
+const MarketplaceLoading = () => (
+  <Box sx={{ width: "100%", minHeight: "55vh", px: { xs: 2, md: 3 }, py: 3 }} role="status" aria-label="Loading marketplace">
+    <Box sx={{ height: 56, borderRadius: 2, bgcolor: "action.hover", mb: 2 }} />
+    <Box sx={{ height: 220, borderRadius: 2, bgcolor: "action.hover" }} />
+  </Box>
+);
+
+// Split the module storefronts so customers only download the active module.
+const Grocery = dynamic(() => import("./module-wise-components/Grocery"), { loading: MarketplaceLoading });
+const Shop = dynamic(() => import("./module-wise-components/ecommerce"), { loading: MarketplaceLoading });
+const FoodModule = dynamic(() => import("./module-wise-components/food"), { loading: MarketplaceLoading });
+const Parcel = dynamic(() => import("./module-wise-components/parcel/Index"), { loading: MarketplaceLoading });
+const Pharmacy = dynamic(() => import("./module-wise-components/pharmacy/Pharmacy"), { loading: MarketplaceLoading });
 
 import { onErrorResponse } from "api-manage/api-error-response/ErrorResponses";
 import useGetZoneId from "api-manage/hooks/react-query/google-api/useGetZone";
@@ -49,8 +58,8 @@ import {
   getRedirectLink,
 } from "helper-functions/paymentRedirect";
 import useMakePayment from "components/home/module-wise-components/rental/rental-api-manage/hooks/react-query/details/useMakePayment";
-import Rental from "components/home/module-wise-components/rental/Rental";
-import ServiceModule from "components/home/module-wise-components/service/Service";
+const Rental = dynamic(() => import("components/home/module-wise-components/rental/Rental"), { loading: MarketplaceLoading });
+const ServiceModule = dynamic(() => import("components/home/module-wise-components/service/Service"), { loading: MarketplaceLoading });
 import ModeSwitcherModal, {
   MODE_CHOSEN_STORAGE_KEY,
 } from "components/module-select/ModeSwitcherModal";
@@ -59,7 +68,7 @@ import {
   getDigitalMethodFromZone,
   handleFailedOrderPlace,
 } from "utils/CustomFunctions";
-import RideShareModuleLandingPage from "./module-wise-components/rideShare";
+const RideShareModuleLandingPage = dynamic(() => import("./module-wise-components/rideShare"), { loading: MarketplaceLoading });
 import PickedForYouSection from "./for-you/PickedForYouSection";
 
 export const HomeComponentsWrapper = styled(Box)(({ theme }) => ({
@@ -155,9 +164,10 @@ const HomePageComponents = ({
     zoneData?.data
   );
   useEffect(() => {
+    if (!token) return;
     refetchFailedPayment();
     refetchOfflinePaymentOptions();
-  }, []);
+  }, [token, refetchFailedPayment, refetchOfflinePaymentOptions]);
 
   const zoneid =
     typeof window !== "undefined" ? localStorage.getItem("zoneid") : undefined;
@@ -181,7 +191,7 @@ const HomePageComponents = ({
         refetch();
       }
     }
-  }, [token]);
+  }, [token, moduleType, rentalWishlistRefetch, refetch]);
 
   const { refetch: lastReviewRefetch, data } = useGetLastOrderWithoutReview(
     (res) => {
@@ -197,7 +207,7 @@ const HomePageComponents = ({
 
   useEffect(() => {
     if (token) lastReviewRefetch();
-  }, [token]);
+  }, [token, lastReviewRefetch]);
 
   const { refetch: cancelReviewRefetch } = useReviewReminderCancel(
     () => setOpen(false),
@@ -210,7 +220,7 @@ const HomePageComponents = ({
       dispatch(setStoreSelectedItems2([]));
       dispatch(setFilterData([]));
     }
-  }, [router.query.data_type]);
+  }, [router.query.data_type, dispatch]);
 
   const getModuleWiseComponents = () => {
     switch (getCurrentModuleType()) {
